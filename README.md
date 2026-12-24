@@ -8,7 +8,7 @@ Watch Mumbai Meteors play Delhi Falcons in a continuous simulated T20. Each ball
 
 ## Clean Windows checkout
 
-Use Node 24 or newer with npm and Docker Desktop running Linux containers. From the repository root in PowerShell run
+Use Node 24 or newer with npm and Docker Desktop running Linux containers. For the existing local setup, see [Windows](docs/WINDOWS.md) and [integration settings](docs/LOCAL_INTEGRATIONS.md). From the repository root in PowerShell run
 
 ```powershell
 npm.cmd ci
@@ -24,10 +24,10 @@ For the installable PWA use npm.cmd run build and npm.cmd run preview with API a
 ## Configuration
 - POSTGRES_PASSWORD, DATABASE_URL, REDIS_URL, JWT_SECRET and ORIGIN are required. Use a comma-separated list of exact origins without trailing slashes. JWT_SECRET needs at least 32 characters. Set PORT and INTERVAL_MS as needed. The initial interval is persisted at seed time.
 - Set ADMIN_EMAIL and ADMIN_PASSWORD (at least 12 characters) before npm.cmd run db:seed. Public signup creates fans. The seed cannot promote an existing fan.
-- Set AI_PROVIDER to groq or gemini and AI_KEY to your server key. AI_MODEL overrides the default. Without it, public statistics remain available, commentary and summaries use labeled scorecard text, and chat stays closed.
-- Set VAPID_CONTACT, VAPID_PUBLIC and VAPID_PRIVATE for alerts. Generate a pair locally with the web-push package and keep the private key out of source control.
+- Set AI_PROVIDER to groq or gemini and AI_KEY to your server key. Set AI_COMMENTARY=off before adding a key to avoid a hosted request every delivery. AI_MODEL overrides the default. Without it, public statistics remain available, commentary and summaries use labeled scorecard text, and chat stays closed.
+- Setup generates VAPID_PUBLIC and VAPID_PRIVATE once. Add VAPID_CONTACT for background alerts. Without it, the bell enables notifications while the page is open.
 
 ## Runbook
-[Windows fixture](docs/WINDOWS.md) · [API](docs/API.md) · [Architecture](ARCHITECTURE.md) · [Tests](TESTING.md) · [Coverage and limits](REQUIREMENTS.md) · [Demo](docs/DEMO_SCRIPT.md) · [Interview notes](docs/INTERVIEW_PREPARATION.md) · [Security](SECURITY.md)
+[Local credentials and alerts](docs/LOCAL_INTEGRATIONS.md) · [Windows fixture](docs/WINDOWS.md) · [API](docs/API.md) · [Architecture](ARCHITECTURE.md) · [Tests](TESTING.md) · [Coverage and limits](REQUIREMENTS.md) · [Demo](docs/DEMO_SCRIPT.md) · [Interview notes](docs/INTERVIEW_PREPARATION.md) · [Security](SECURITY.md)
 
 Open the live match before sign-in. Check /scorecard, /predict, /leaderboard, /chat and /ask. Admins have /admin. No production service has been provisioned. Provider availability, real device permissions, remote latency and the full container build still require validation.

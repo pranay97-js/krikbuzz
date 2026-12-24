@@ -22,6 +22,13 @@ import { redis, queue, replies, request, loop, publish } from "./bus";
 import { advance } from "./simulator";
 import { outcomes, upcoming } from "../../packages/cricket-engine";
 import { answer, abusive } from "../../packages/shared/answers";
+import {
+  observeLocalConfig,
+  pushConfig,
+  subscriptionSchema,
+  status,
+} from "./integrations";
+observeLocalConfig();
 const origins = env.ORIGIN!.split(",");
 const app = fastify({
   logger: {
@@ -227,6 +234,10 @@ app.post(base + "chat", restricted, async (req, res) => {
     return res
       .code(422)
       .send({ error: "Please keep the conversation respectful." });
+  if (!env.AI_KEY)
+    return res
+      .code(503)
+      .send({ error: "Chat is paused until AI moderation is connected." });
   const safe = await request("moderate", { text }).catch(() => null);
   if (safe === null)
     return res
@@ -271,6 +282,7 @@ app.get(base + "ops", ops, async () => ({
     await sql`select latest_seq,current_innings,interval_ms,status,simulation_state from matches where id='demo'`
   )[0],
   ...metrics,
+  integrations: status(),
   connected: live.count(),
   redis: redis.status,
   queue: redis.status === "ready" ? await queue.getJobCounts() : null,
@@ -310,34 +322,24 @@ app.post(base + "simulate", ops, async (req, res) => {
   );
 });
 app.get("/api/push", async () => ({
-  key: env.VAPID_PRIVATE ? env.VAPID_PUBLIC : null,
+  key: pushConfig(env)?.publicKey ?? null,
 }));
-app.post("/api/push", restricted, async (req) => {
-  const { endpoint, keys, remove } = z
-    .object({
-      endpoint: z
-        .url()
-        .max(2048)
-        .refine((s) => {
-          const u = new URL(s);
-          return (
-            u.protocol === "https:" &&
-            !u.port &&
-            /^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)$/.test(
-              u.hostname,
-            )
-          );
-        }),
-      keys: z
-        .object({ auth: z.string().max(128), p256dh: z.string().max(256) })
-        .optional(),
-      remove: z.boolean().optional(),
-    })
-    .parse(req.body);
+app.post("/api/push", restricted, async (req, res) => {
+  const { endpoint, keys, remove } = subscriptionSchema.parse(req.body);
+  if (!remove && !pushConfig(env))
+    return res
+      .code(503)
+      .send({ error: "Background alerts are not configured." });
   if (remove)
     await sql`delete from push_subscriptions where user_id=${user(req).id} and endpoint=${endpoint}`;
-  else if (keys)
-    await sql`insert into push_subscriptions values(${endpoint},${user(req).id},${sql.json({ endpoint, keys })}) on conflict do nothing`;
+  else if (keys) {
+    const saved =
+      await sql`insert into push_subscriptions values(${endpoint},${user(req).id},${sql.json({ endpoint, keys })}) on conflict(endpoint) do update set subscription_data=excluded.subscription_data where push_subscriptions.user_id=excluded.user_id returning user_id`;
+    if (!saved.length)
+      return res
+        .code(409)
+        .send({ error: "Subscription belongs to another account." });
+  }
   return { ok: true };
 });
 await app.listen({

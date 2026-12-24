@@ -11,5 +11,6 @@ writeFileSync(
       "DATABASE_URL=postgres://postgres:" + pass + "@127.0.0.1:5447/krikbuzz",
     )
     .replace("JWT_SECRET=", "JWT_SECRET=" + secret()),
-  { flag: "wx" },
+  { flag: "wx", mode: 0o600 },
 );
+await import("./scripts/push-keys.js");

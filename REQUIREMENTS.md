@@ -16,7 +16,7 @@ Local evidence is scoped to TESTING.md. The brief groups commentary and question
 | M6-B / 16 questions | packages/shared/answers.ts and Ask | Numeric answer checked against persisted innings, unsupported requests and fabricated names refused. Scope is an allowlist of current-innings questions. |
 | G1 / 17 horizontal scaling | two processes, Redis, nginx | Local fan-out and restart passed. nginx container and remote TLS pending. |
 | G2 / 17 summaries | highlights and worker summary job | Three highlights from stored innings checked. External selection unverified. |
-| Bonus 1 / 18 push | Alerts, push.js, push_subscriptions and web-push | Implemented with explicit consent. Requires VAPID keys and supported browser. Unsupported browser message tested. Device delivery unverified. |
+| Bonus 1 / 18 push | Alerts, push.js, push_subscriptions and web-push | Implemented with explicit consent. Requires VAPID keys and supported browser. Open-tab notifications confirmed with an actual simulated wicket in full Chromium. Signed Web Push request creation and invalid subscription rejection unit tested. Background delivery requires a contact and device verification. |
 | Bonus 2 / 18 offline | vite-plugin-pwa, public icon, IndexedDB and live.ts | Chromium offline scorecard reload and recovery passed. Device installation pending. |
 | Bonus 3 / 18 voice | Ask and browser recognition/synthesis | Typed fallback tested with speech recognition disabled. Real microphone and spoken answers unverified. |
 | 19–24 identity and live page | main.tsx, Score.tsx, style.css and original SVGs | Desktop and mobile screenshots, live commentary and score observed. |

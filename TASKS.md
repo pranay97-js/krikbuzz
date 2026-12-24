@@ -9,6 +9,6 @@
 | 05 Competition and chat | API, simulator, tests/integration, npm run test:integration | Concurrent picks, settlement, rolling limits and safe rejection passed. Accepted AI chat pending credentials. |
 | 06 AI | apps/worker and packages/shared, npm run worker and npm test | Fallback text, refusal and grounded facts tested. Live provider pending. |
 | 07 UI | apps/web/src, npm run build | Responsive match centre and fan tools built. |
-| 08 Bonus | public/push.js, live.ts, Fans.tsx and Vite config | Offline reload and recovery verified. Device speech and push delivery pending. |
+| 08 Bonus | public/push.js, live.ts, Fans.tsx and Vite config | Offline reload and recovery verified. Open-tab wicket notification verified in full Chromium. Device speech and closed-tab push delivery pending. |
 | 09 QA | e2e, tests, docs reports, npm run test:e2e, k6 run tests/k6.js | See TESTING.md for numbers and remaining coverage. |
 | 10 Delivery | Dockerfile, Compose overlay, nginx and docs, docker compose config -q | Config validated. Full container and HTTPS smoke tests remain. |

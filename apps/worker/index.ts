@@ -5,19 +5,16 @@ import { connection, loop, enqueue, redis, queue, replies } from "../api/bus";
 import { answer, highlights, refusal } from "../../packages/shared/answers";
 import { teams, type Ball } from "../../packages/cricket-engine";
 import { moderate, narrate, lines } from "./ai";
-if (env.VAPID_PRIVATE)
-  push.setVapidDetails(
-    env.VAPID_CONTACT!,
-    env.VAPID_PUBLIC!,
-    env.VAPID_PRIVATE,
-  );
+import { observeLocalConfig, pushConfig } from "../api/integrations";
+observeLocalConfig();
 const worker = new Worker(
   "stadium",
   async (job) => {
     if (job.name === "moderate") return moderate(job.data.text);
     const b: Ball = job.data;
     if (job.name === "push") {
-      if (!env.VAPID_PRIVATE) return;
+      const vapidDetails = pushConfig(env);
+      if (!vapidDetails || Date.now() - Date.parse(b.createdAt) > 60000) return;
       const msg = JSON.stringify({
         title: "WICKET! " + teams[b.innings - 1],
         body:
@@ -32,6 +29,7 @@ const worker = new Worker(
       for (const row of await sql`select * from push_subscriptions`) {
         try {
           await push.sendNotification(row.subscription_data, msg, {
+            vapidDetails,
             TTL: 60,
             timeout: 4000,
           });
@@ -78,7 +76,9 @@ const worker = new Worker(
     let provider = "fallback",
       line = options[b.seq % options.length];
     if (
-      (env.AI_KEY && Date.now() - Date.parse(b.createdAt) < 60000) ||
+      (env.AI_KEY &&
+        (summary || env.AI_COMMENTARY !== "off") &&
+        Date.now() - Date.parse(b.createdAt) < 60000) ||
       (env.AI_KEY && job.name === "regenerate")
     ) {
       try {

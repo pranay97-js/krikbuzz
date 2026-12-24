@@ -3,10 +3,12 @@ import type { Ball } from "../../packages/cricket-engine";
 export async function model(instruction: string, input: unknown) {
   const { AI_KEY: key, AI_PROVIDER: provider, AI_MODEL } = process.env;
   if (!key) throw Error("No provider");
+  if (provider && provider !== "groq" && provider !== "gemini")
+    throw Error("Unsupported AI provider");
   const gem = provider === "gemini";
   const url = gem
     ? "https://generativelanguage.googleapis.com/v1beta/models/" +
-      (AI_MODEL || "gemini-2.5-flash") +
+      encodeURIComponent(AI_MODEL || "gemini-3.1-flash-lite") +
       ":generateContent"
     : "https://api.groq.com/openai/v1/chat/completions";
   const data = JSON.stringify(input);
@@ -22,7 +24,7 @@ export async function model(instruction: string, input: unknown) {
         generationConfig: { responseMimeType: "application/json" },
       }
     : {
-        model: AI_MODEL || "llama-3.3-70b-versatile",
+        model: AI_MODEL || "openai/gpt-oss-20b",
         messages: [
           { role: "system", content: instruction },
           { role: "user", content: data },

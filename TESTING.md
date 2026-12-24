@@ -1,13 +1,13 @@
 # Test record
 
-The test environment used Windows, Node 26.15, PostgreSQL 17.12, Redis 8.12.2, two Fastify instances, a BullMQ worker and local headless Chromium. Native loopback services were used because Docker Desktop image pulls stalled. No external AI key or push credentials were used. All results below are local.
+The test environment used Windows, Node 26.15, PostgreSQL 17.12, Redis 8.12.2, two Fastify instances, a BullMQ worker and local headless Chromium. Native loopback services were used because Docker Desktop image pulls stalled. No hosted AI key or external push service was used. Local VAPID keys were generated and a test message was signed and encrypted offline. All results below are local.
 
 | Check | Observed |
 |---|---|
-| npm run typecheck and npm run build | Strict TypeScript and production Vite PWA build passed. Main JS about 933 kB before gzip. |
-| npm test | 25 passed covering T20, buckets, answers, refusal, malformed model output, moderation filter and simulated timeout |
+| npm run typecheck and npm run build | Strict TypeScript and production Vite PWA build passed. Main JS about 935 kB before gzip. |
+| npm test | 28 passed covering T20, buckets, answers, refusal, malformed model output, moderation filter and simulated timeout |
 | npm run test:integration | 8 passed and 1 skipped. The skipped positive moderation and broadcast test needs AI_KEY. |
-| npm run test:e2e | 3 Chromium scenarios including public offline reload, reconnect, authentication, scorecard, picks, rejection, Q&A and width checks |
+| npm run test:e2e | 4 Chromium scenarios including a live wicket notification, public offline reload, reconnect, authentication, scorecard, picks, rejection, Q&A and width checks |
 | npm run test:restart | Disposable hub killed and restarted. Received 442 through 448 in order across interruption. See [report](docs/restart.json). |
 | npm run test:load | [Two-hub report](docs/load.json) with 50 connected and 2,300/2,300 expected events, zero missing, duplicate, reordered or mismatched scores |
 | k6 | [Raw output](docs/k6.txt) with 50 sessions and 1,600 of 1,600 checks passing |
@@ -38,7 +38,7 @@ $env:SINCE=(Invoke-RestMethod http://127.0.0.1:4000/api/matches)[0].seq
 npm.cmd run test:k6
 ```
 
-Install k6 separately. BROWSER_EXE may point to an existing Chromium executable. Widths checked were 360, 375, 390, 430, 768, 1024, 1280, 1440 and 1920. The primary check measures horizontal overflow on the home screen. Secondary routes were checked at 360. This is not a full WCAG audit.
+Install k6 separately. BROWSER_EXE may point to an existing full Chromium executable. The minimal headless shell did not retain service worker notifications. Full Chromium passed the actual getNotifications check. Widths checked were 360, 375, 390, 430, 768, 1024, 1280, 1440 and 1920. The primary check measures horizontal overflow on the home screen. Secondary routes were checked at 360. This is not a full WCAG audit.
 
 The [isolated hub report](docs/no-redis.json) repeated the restart test against an unreachable Redis URL on just the temporary hub. It received 815–821 in order with PostgreSQL catch-up. Other instances continued publishing normally. The browser suite also checked typed input with speech recognition disabled and alert handling with PushManager unavailable.
 

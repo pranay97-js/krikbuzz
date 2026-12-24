@@ -434,12 +434,29 @@ export function Ask() {
     const r = (record.current = new Speech());
     r.lang = "en-IN";
     r.interimResults = true;
-    r.onresult = (e: any) => edit(e.results[0][0].transcript);
-    r.onerror = () =>
-      warn("Voice unavailable. Check microphone permission or type below.");
+    warn("");
+    r.onresult = (e: any) =>
+      edit(
+        Array.from(e.results, (result: any) => result[0].transcript)
+          .join(" ")
+          .slice(0, 240),
+      );
+    r.onerror = (e: any) => {
+      setMic(false);
+      warn(
+        e.error === "not-allowed"
+          ? "Microphone access denied. Allow it in your browser or type below."
+          : "Voice unavailable. Check microphone permission or type below.",
+      );
+    };
     r.onend = () => setMic(false);
     setMic(true);
-    r.start();
+    try {
+      r.start();
+    } catch {
+      setMic(false);
+      warn("Could not start the microphone. Type your question below.");
+    }
   }
   async function ask(question: string) {
     warn("");
@@ -495,6 +512,9 @@ export function Ask() {
             <Send size={16} />
           </button>
         </form>
+        {mic && (
+          <small role="status">Listening… Stop to edit your question.</small>
+        )}
         {!Speech && <small>Voice unavailable in this browser.</small>}
         {busy && "Checking the scorecard…"}
         {error && <p role="alert">{error}</p>}
@@ -538,17 +558,72 @@ export function Ask() {
 }
 export function Alerts() {
   const user = useLive((s) => s.user),
-    [on, toggle] = useState(false);
+    [on, toggle] = useState(false),
+    [message, inform] = useState(""),
+    [busy, working] = useState(false);
+  const localKey = "wicket-alerts-open";
+  useEffect(() => {
+    if (!message) return;
+    const timer = setTimeout(() => inform(""), 5500);
+    return () => clearTimeout(timer);
+  }, [message]);
+  useEffect(
+    () =>
+      useLive.subscribe((next, last) => {
+        if (
+          next.flash === last.flash ||
+          !next.flash ||
+          localStorage.getItem(localKey) !== "on" ||
+          !("Notification" in window) ||
+          Notification.permission !== "granted"
+        )
+          return;
+        const b = next.balls.at(-1);
+        if (!b?.isWicket || b.seq !== next.flash) return;
+        navigator.serviceWorker.ready
+          .then((reg) =>
+            reg.showNotification("WICKET! " + b.striker, {
+              body:
+                b.bowler +
+                " · " +
+                b.score.runs +
+                "/" +
+                b.score.wickets +
+                " after " +
+                b.score.overs +
+                " overs",
+              tag: "ball-" + b.seq,
+              icon: "/ball.svg",
+            }),
+          )
+          .catch(() =>
+            inform(
+              "Could not display the wicket alert. Check browser permissions.",
+            ),
+          );
+      }),
+    [],
+  );
   useEffect(() => {
     navigator.serviceWorker
       ?.getRegistration()
       .then((r) => r?.pushManager?.getSubscription())
-      .then((s) => toggle(!!s));
+      .then((s) => toggle(!!s || localStorage.getItem(localKey) === "on"))
+      .catch(() => toggle(false));
   }, []);
   async function click() {
     if (!user) return login();
+    if (busy) return;
+    working(true);
     try {
+      if (localStorage.getItem(localKey) === "on") {
+        localStorage.removeItem(localKey);
+        toggle(false);
+        inform("Wicket alerts off.");
+        return;
+      }
       if (
+        !("Notification" in window) ||
         !("PushManager" in window) ||
         !(await navigator.serviceWorker?.getRegistration())
       )
@@ -564,15 +639,22 @@ export function Alerts() {
         toggle(false);
         return;
       }
-      if (!key) throw Error("Wicket alerts are unavailable on this server.");
+
       if ((await Notification.requestPermission()) !== "granted")
         throw Error("Notifications denied. Check browser permissions.");
+      if (!key) {
+        localStorage.setItem(localKey, "on");
+        toggle(true);
+        inform("Wicket alerts on while this tab is open.");
+        return;
+      }
       const sub = await r.pushManager.subscribe({
         applicationServerKey: key,
         userVisibleOnly: true,
       });
       try {
         await api("/api/push", sub.toJSON());
+        inform("Background wicket alerts on.");
         toggle(true);
       } catch (e) {
         await sub.unsubscribe();
@@ -580,15 +662,28 @@ export function Alerts() {
       }
     } catch (e) {
       alert((e as Error).message);
+    } finally {
+      working(false);
     }
   }
   return (
-    <button
-      aria-label={on ? "Disable wicket alerts" : "Enable wicket alerts"}
-      onClick={click}
-    >
-      {on ? <BellRing className="lime" /> : <Bell />}
-    </button>
+    <>
+      <button
+        disabled={busy}
+        aria-label={on ? "Disable wicket alerts" : "Enable wicket alerts"}
+        onClick={click}
+      >
+        {on ? <BellRing className="lime" /> : <Bell />}
+      </button>
+      {message && (
+        <span
+          role="status"
+          className="fixed top-20 right-4 p-4 bg-[#192735] rounded-lg border border-[#435667]"
+        >
+          {message}
+        </span>
+      )}
+    </>
   );
 }
 export function Admin() {

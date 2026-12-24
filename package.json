@@ -8,6 +8,9 @@
   ],
   "scripts": {
     "setup": "node setup.js",
+    "push:keys": "node scripts/push-keys.js",
+    "integrations:check": "tsx scripts/check.ts",
+    "integrations:live": "tsx scripts/check.ts --live",
     "db:migrate": "tsx apps/api/db.ts",
     "db:seed": "tsx apps/api/db.ts",
     "api": "tsx apps/api/server.ts",
