@@ -1,0 +1,48 @@
+x-node: &node
+  build:
+    context: .
+    target: app
+  env_file: .env
+  environment:
+    NODE_ENV: production
+    HOST: 0.0.0.0
+    PORT: 4000
+    DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/krikbuzz
+    REDIS_URL: redis://redis:6379
+  init: true
+  restart: unless-stopped
+x-api: &api
+  <<: *node
+  depends_on:
+    migrate: {condition: service_completed_successfully}
+    redis: {condition: service_started}
+  healthcheck:
+    test: ["CMD","node","-e","fetch('http://localhost:4000/api/health').then(r=>process.exit(r.ok?0:1))"]
+    interval: 10s
+    retries: 10
+services:
+  migrate:
+    <<: *node
+    restart: "no"
+    command: ["node","--import","tsx","apps/api/db.ts"]
+    depends_on:
+      db: {condition: service_healthy}
+  api:
+    <<: *api
+  api2:
+    <<: *api
+  worker:
+    <<: *node
+    command: ["node","--import","tsx","apps/worker/index.ts"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_started}
+  web:
+    build:
+      context: .
+      target: web
+    ports: ["127.0.0.1:5173:80"]
+    restart: unless-stopped
+    depends_on:
+      api: {condition: service_healthy}
+      api2: {condition: service_healthy}

@@ -1,0 +1,2 @@
+# Working in Krikbuzz Live
+Use npm.cmd on Windows. Keep the event cursor match-wide, including on reset. Keep scoring logic in packages/cricket-engine and numeric answers in packages/shared. Run npm test and npm run build for code changes. Integration tests require an isolated seeded fixture and advance it. Avoid committing .env, .local, dependencies or browser test state. Update REQUIREMENTS.md with measured evidence.
