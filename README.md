@@ -1,5 +1,9 @@
 # Krikbuzz Live
 
+**Live Demo:** [https://krikbuzz-cpwq.onrender.com/](https://krikbuzz-cpwq.onrender.com/) · **Repo:** [github.com/pranay97-js/krikbuzz](https://github.com/pranay97-js/krikbuzz)
+
+> *Note: Hosted on Render's free tier (Neon PostgreSQL + Redis Cloud + single container). After 15 minutes of inactivity, the first load may take ~50 seconds to wake up; live updates resume automatically.*
+
 [Project & Architecture Guide](docs/PROJECT_GUIDE.md) · [System Diagram](docs/diagrams/Architecture.png) · [HLD](docs/diagrams/HLD.png) · [LLD](docs/diagrams/LLD.png) · [API Docs](docs/API.md)
 
 Watch Mumbai Meteors play Delhi Falcons in a continuous simulated T20. Each ball is written to PostgreSQL before publication. Sign in for next-over picks and moderated chat. Anyone can follow the score, inspect both innings and ask questions.
@@ -78,7 +82,7 @@ Copy [.env.example](.env.example) (or run `npm.cmd run setup`) to create `.env` 
 | Offline PWA & wicket alerts | **PARTIAL** | Offline scorecard reload & open-tab alerts verified; closed-tab Web Push requires `VAPID_CONTACT`. |
 | Moderated chat & AI commentary | **PARTIAL** | Fail-closed moderation, UUID retry dedup, 16-job queue cap & 6-ball window verified via test double; live `AI_COMMENTARY` defaults to `off`. |
 | Voice input (`/ask`) | **PARTIAL** | Typed fallback & mocked recognition/denial verified; live microphone transcription left untested. |
-| Single-container free deploy (`Dockerfile.render`) | **PASS (local)** | Built & smoke-tested at `139.6 MiB / 512 MiB` RAM (Nginx + API + worker). |
+| Live Render deployment (`Dockerfile.render`) | **PASS** | Live at [krikbuzz-cpwq.onrender.com](https://krikbuzz-cpwq.onrender.com/) — `/api/health`, `Origin` check, `wss://` live updates, `/scorecard`, and `/ask` verified (0 console/network errors). |
 
 ## AI Usage Log
 - **Runtime AI (inside the app):** Optional `gemini` (`gemini-3.1-flash-lite`) or `groq` (`openai/gpt-oss-20b`) integration used strictly for (1) fail-closed English, Hindi, and Hinglish chat moderation (`{"safe": boolean}`), (2) editorial sentence selection from precomputed verified cricket facts (`{"line": "..."}`), and (3) innings summary phrasing. All numerical match facts are computed deterministically in `packages/cricket-engine` and `packages/shared/answers.ts`.
@@ -90,7 +94,7 @@ For a single-container free deployment (Neon PostgreSQL + Redis Cloud + Render F
 ## Runbook
 [Local credentials and alerts](docs/LOCAL_INTEGRATIONS.md) · [Windows fixture](docs/WINDOWS.md) · [API](docs/API.md) · [Architecture](ARCHITECTURE.md) · [Tests](TESTING.md) · [Coverage and limits](REQUIREMENTS.md) · [Demo](docs/DEMO_SCRIPT.md) · [Interview notes](docs/INTERVIEW_PREPARATION.md) · [Security](SECURITY.md)
 
-Open the live match before sign-in. Check /scorecard, /predict, /leaderboard, /chat and /ask. Admins have /admin. No production service has been provisioned. The preview uses open-tab alerts. Closed-tab push, spoken recognition and remote performance are outside the verified local setup.
+Open the live match before sign-in. Check /scorecard, /predict, /leaderboard, /chat and /ask. Admins have /admin. Live preview runs on [Render](https://krikbuzz-cpwq.onrender.com/) with open-tab wicket alerts. Closed-tab push, spoken recognition and high-scale remote load tests are outside the current setup.
 
 ## Local demo
 
