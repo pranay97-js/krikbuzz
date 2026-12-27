@@ -295,6 +295,25 @@
         }
       }
     },
+    "/api/auth/session": {
+      "get": {
+        "summary": "Restore optional session",
+        "security": [
+          {},
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Public user or null for guests"
+          }
+        }
+      }
+    },
     "/api/auth/me": {
       "get": {
         "summary": "Restore identity",
@@ -906,6 +925,9 @@
               }
             }
           },
+          "409": {
+            "description": "Message ID already used by another sender or with different text."
+          },
           "default": {
             "description": "400 invalid, 401 unauthorized, 403 forbidden, 404 unknown, 409 conflict, 422 blocked, 429 limited or 503 unavailable",
             "content": {
@@ -924,7 +946,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Retry with the same UUID, account and message to receive the persisted row."
       }
     },
     "/api/matches/{id}/ops": {
@@ -1096,6 +1119,7 @@
                       "reset",
                       "speed",
                       "regenerate",
+                      "commentary",
                       "scenario"
                     ]
                   },
@@ -1126,6 +1150,12 @@
               }
             }
           },
+          "409": {
+            "description": "Continuous commentary already enabled."
+          },
+          "503": {
+            "description": "Commentary unavailable or regeneration queue full."
+          },
           "default": {
             "description": "400 invalid, 401 unauthorized, 403 forbidden, 404 unknown, 409 conflict, 422 blocked, 429 limited or 503 unavailable",
             "content": {
@@ -1144,7 +1174,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Admin only. The commentary action permits hosted selection for the next six sequences for up to 60 seconds."
       }
     },
     "/api/push": {

@@ -1,0 +1,36 @@
+# Single-container deployment image for free-tier hosts (e.g. Render).
+# Runs Nginx (serving apps/web/dist) + Fastify API/WS + BullMQ worker together
+# so the entire app shares one HTTPS origin inside 512 MB RAM.
+FROM node:24-bookworm-slim AS build
+WORKDIR /srv
+COPY package*.json ./
+COPY apps/api/package.json apps/api/
+COPY apps/web/package.json apps/web/
+COPY apps/worker/package.json apps/worker/
+COPY packages/shared/package.json packages/shared/
+COPY packages/cricket-engine/package.json packages/cricket-engine/
+RUN npm ci --no-audit --no-fund
+COPY . .
+RUN npm run build
+
+FROM node:24-bookworm-slim AS runtime
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends nginx gettext-base \
+  && rm -rf /var/lib/apt/lists/* \
+  && rm -f /etc/nginx/sites-enabled/default
+WORKDIR /srv
+COPY --from=build /srv/node_modules ./node_modules
+COPY --from=build /srv/package*.json ./
+COPY --from=build /srv/apps/api ./apps/api
+COPY --from=build /srv/apps/worker ./apps/worker
+COPY --from=build /srv/apps/web/package.json ./apps/web/package.json
+COPY --from=build /srv/packages ./packages
+COPY --from=build /srv/database ./database
+COPY --from=build /srv/apps/web/dist /usr/share/nginx/html
+COPY infra/render.nginx.conf /etc/nginx/render.nginx.conf.template
+COPY infra/render-start.sh /srv/render-start.sh
+RUN sed -i 's/\r$//' /srv/render-start.sh && chmod +x /srv/render-start.sh
+ENV NODE_ENV=production
+ENV PORT=10000
+EXPOSE 10000
+CMD ["/srv/render-start.sh"]

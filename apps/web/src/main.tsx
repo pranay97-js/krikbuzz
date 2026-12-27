@@ -1,4 +1,5 @@
 import { createRoot } from "react-dom/client";
+import { useEffect, useState } from "react";
 import { BrowserRouter, NavLink, Link, useLocation } from "react-router-dom";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { MotionConfig } from "motion/react";
@@ -32,7 +33,7 @@ function Nav({ mobile = false }) {
   return (
     <nav className={mobile ? "mobile" : "desktop"}>
       {links
-        .filter((l, i) => (mobile ? i !== 3 : i < 4))
+        .filter((_, i) => (mobile ? i !== 3 : i < 4))
         .map(([url, title, short, Icon]) => (
           <NavLink key={url} to={url}>
             <Icon size={18} />
@@ -49,15 +50,71 @@ function App() {
     path = useLocation().pathname,
     live = path === "/";
   const ok = status === "Live" || status === "Back live";
+  const [until, setUntil] = useState(0);
+  const [wake, setWake] = useState("");
+  const operator = user?.role === "admin";
+  useEffect(() => {
+    if (!operator || !until) {
+      setUntil(0);
+      setWake("");
+      return;
+    }
+    let lock: WakeLockSentinel | undefined;
+    let version = 0;
+    async function sync() {
+      const request = ++version;
+      if (Date.now() >= until) return setUntil(0);
+      if (document.hidden) {
+        setWake("Paused while this tab is hidden.");
+        return;
+      }
+      setWake("Requesting screen wake lock…");
+      try {
+        const next = await navigator.wakeLock.request("screen");
+        if (request !== version) return void next.release().catch(() => {});
+        lock = next;
+        setWake("Screen awake while this tab is visible.");
+        next.addEventListener(
+          "release",
+          () => {
+            if (request === version)
+              setWake("Browser released the screen lock. Stop and retry.");
+          },
+          { once: true },
+        );
+      } catch {
+        if (request === version)
+          setWake(
+            "Screen lock unavailable. Check browser permissions and battery saver.",
+          );
+      }
+    }
+    void sync();
+    document.addEventListener("visibilitychange", sync);
+    const timer = setTimeout(
+      () => setUntil(0),
+      Math.max(0, until - Date.now()),
+    );
+    return () => {
+      version++;
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", sync);
+      void lock?.release().catch(() => {});
+    };
+  }, [operator, until]);
   const page: Record<string, React.ReactNode> = {
-    "/scorecard": <Card />,
-    "/predict": <Arena />,
+    "/scorecard": <Card key={d?.cycle} />,
+    "/predict": <Arena key={d?.cycle} />,
     "/leaderboard": <Board />,
     "/chat": <Chat />,
     "/ask": <Ask />,
     "/admin":
       user?.role === "admin" ? (
-        <Admin />
+        <Admin
+          wake={wake}
+          enabled={!!until}
+          toggleWake={() => setUntil(until ? 0 : Date.now() + 1800000)}
+        />
       ) : (
         <section className="pad">Admin access required.</section>
       ),
@@ -150,7 +207,7 @@ function App() {
                         ))}
                       </details>
                     ))}
-                  <Feed />
+                  <Feed key={d.cycle} />
                 </>
               ) : (
                 page[path] || (
@@ -165,7 +222,7 @@ function App() {
               <Momentum />
             </aside>
             <aside className="stack right">
-              {path !== "/predict" && <Arena />}
+              {path !== "/predict" && <Arena key={d?.cycle} />}
               {path !== "/chat" && <Chat />}
               {path !== "/ask" && <Ask />}
             </aside>

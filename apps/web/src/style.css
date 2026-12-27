@@ -896,3 +896,86 @@ dialog h2 {
     display: none;
   }
 }
+button[aria-label],
+a[aria-label],
+h2 a,
+.tools > a {
+  min-width: 44px;
+  min-height: 44px;
+  flex-shrink: 0;
+}
+.tools {
+  gap: 6px;
+}
+.tools .signin {
+  text-overflow: ellipsis;
+}
+.team strong,
+.spread .grow,
+.answer,
+pre,
+td:first-child {
+  overflow-wrap: anywhere;
+}
+.tNb {
+  width: auto;
+  min-width: 32px;
+  padding-inline: 5px;
+}
+dt {
+  color: var(--muted);
+}
+dd {
+  font-variant-numeric: tabular-nums;
+}
+dl .spread {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+@media (max-width: 820px) {
+  .tools {
+    gap: 0;
+  }
+  .tools .signin {
+    max-width: 76px;
+  }
+  .row {
+    gap: 5px;
+  }
+  .ticker {
+    gap: 8px;
+  }
+  .ticker small {
+    max-width: 100px;
+  }
+  .logo {
+    flex-shrink: 0;
+  }
+  .tools .signin svg {
+    display: none;
+  }
+}
+@media (max-width: 390px) {
+  .logo em {
+    display: none;
+  }
+  .tools .signin {
+    padding: 0 6px;
+    max-width: 67px;
+  }
+  .tools {
+    flex-shrink: 0;
+  }
+  .logo {
+    font-size: 18px;
+  }
+  .ticker {
+    gap: 5px;
+  }
+  .ticker small {
+    max-width: 80px;
+  }
+  .score p {
+    white-space: normal;
+  }
+}

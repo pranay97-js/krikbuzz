@@ -36,6 +36,8 @@ export const metrics = {
   interval: 0,
   broadcastMs: 0,
   processingMs: 0,
+  tickDelayMs: 0,
+  lateTicks: 0,
   replayMs: 0,
   replays: 0,
   dbFailures: 0,

@@ -302,6 +302,11 @@ export function Chat() {
     [busy, sending] = useState(false),
     [seconds, cool] = useState(0),
     [unread, mark] = useState(false);
+  const pendingMessage = useRef<{
+    user: string;
+    text: string;
+    id: string;
+  } | null>(null);
   const list = useRef<HTMLDivElement>(null),
     bottom = useRef(true);
   const { data = [], isError } = useQuery<Message[]>({
@@ -328,11 +333,26 @@ export function Chat() {
     sending(true);
     warn("");
     try {
-      await api("chat", { text, id: crypto.randomUUID() });
+      if (
+        !pendingMessage.current ||
+        pendingMessage.current.text !== text ||
+        pendingMessage.current.user !== user.id
+      )
+        pendingMessage.current = {
+          text,
+          user: user.id,
+          id: crypto.randomUUID(),
+        };
+      await api("chat", { text, id: pendingMessage.current.id });
+      pendingMessage.current = null;
       edit("");
       await query.invalidateQueries({ queryKey: ["chat"] });
     } catch (e: any) {
-      warn(e.message);
+      warn(
+        e.message === "Failed to fetch"
+          ? "Send unconfirmed. Retry to check delivery."
+          : e.message,
+      );
       cool(Math.ceil((e.wait || 0) / 1000));
     } finally {
       sending(false);
@@ -347,6 +367,9 @@ export function Chat() {
       <div
         ref={list}
         className="messages pad"
+        tabIndex={0}
+        role="region"
+        aria-label="Chat history"
         onScroll={(e) => {
           const t = e.currentTarget;
           bottom.current = t.scrollHeight - t.scrollTop - t.clientHeight < 20;
@@ -417,9 +440,10 @@ const prompts = [
 const history: {
   question: string;
   answer: string;
-  evidence: { overs: string; seq: number; innings: number };
+  evidence: { overs: string; seq: number; innings: number; cycle: number };
 }[] = [];
 export function Ask() {
+  const cycle = useLive((s) => s.cycle);
   const [q, edit] = useState(""),
     [error, warn] = useState(""),
     [busy, pending] = useState(false),
@@ -528,30 +552,32 @@ export function Ask() {
             {p}
           </button>
         ))}
-        {history.map((r, i) => (
-          <div className="answer" key={i}>
-            <small>{r.question}</small>
-            <h3>{r.answer}</h3>
-            <div className="spread">
-              <small>
-                Innings {r.evidence.innings} · {r.evidence.overs} overs · #
-                {r.evidence.seq}
-              </small>
-              {"speechSynthesis" in window && (
-                <button
-                  aria-label="Read answer"
-                  onClick={() =>
-                    speechSynthesis.speak(
-                      new SpeechSynthesisUtterance(r.answer),
-                    )
-                  }
-                >
-                  <Volume2 />
-                </button>
-              )}
+        {history
+          .filter((r) => r.evidence.cycle === cycle)
+          .map((r, i) => (
+            <div className="answer" key={i}>
+              <small>{r.question}</small>
+              <h3>{r.answer}</h3>
+              <div className="spread">
+                <small>
+                  Innings {r.evidence.innings} · {r.evidence.overs} overs · #
+                  {r.evidence.seq}
+                </small>
+                {"speechSynthesis" in window && (
+                  <button
+                    aria-label="Read answer"
+                    onClick={() =>
+                      speechSynthesis.speak(
+                        new SpeechSynthesisUtterance(r.answer),
+                      )
+                    }
+                  >
+                    <Volume2 />
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
       </div>
     </section>
   );
@@ -686,7 +712,15 @@ export function Alerts() {
     </>
   );
 }
-export function Admin() {
+export function Admin({
+  wake,
+  enabled,
+  toggleWake,
+}: {
+  wake: string;
+  enabled: boolean;
+  toggleWake: () => void;
+}) {
   const { data, refetch } = useQuery({
     queryKey: ["ops"],
     queryFn: () => api("ops"),
@@ -696,6 +730,46 @@ export function Admin() {
     <section>
       <h2>Demo operations</h2>
       <div className="pad stack">
+        {"wakeLock" in navigator && (
+          <>
+            <button
+              className="prompt"
+              aria-pressed={enabled}
+              onClick={toggleWake}
+            >
+              {enabled
+                ? "Stop keeping screen awake"
+                : "Keep screen awake for 30 minutes"}
+            </button>
+            {wake && <small role="status">{wake}</small>}
+          </>
+        )}
+        {data?.commentaryMode === "on demand" && (
+          <button
+            className="prompt"
+            disabled={data.commentaryUntil > data.latest_seq}
+            onClick={async () => {
+              if (
+                !confirm(
+                  "Use the configured AI provider for the next six deliveries? Requests and retries may incur charges.",
+                )
+              )
+                return;
+              try {
+                await api("simulate", { action: "commentary" });
+                await refetch();
+              } catch (e) {
+                alert((e as Error).message);
+              }
+            }}
+          >
+            {data.commentaryUntil > data.latest_seq
+              ? "AI commentary · " +
+                (data.commentaryUntil - data.latest_seq) +
+                " left"
+              : "Run AI commentary for six deliveries"}
+          </button>
+        )}
         {["start", "advance", "speed", "scenario", "reset", "regenerate"].map(
           (action) => (
             <button
@@ -707,13 +781,19 @@ export function Admin() {
                   !confirm("Close this development cycle?")
                 )
                   return;
+                let interval: number | undefined;
+                if (action === "speed") {
+                  const raw = prompt(
+                    "Interval in milliseconds",
+                    String(data?.interval_ms ?? 2000),
+                  );
+                  if (raw === null) return;
+                  interval = Number(raw);
+                }
                 try {
                   await api("simulate", {
                     action,
-                    interval:
-                      action === "speed"
-                        ? Number(prompt("Interval in milliseconds", "2000"))
-                        : undefined,
+                    interval,
                     token: "6",
                     seq: data?.latest_seq,
                   });
@@ -723,13 +803,60 @@ export function Admin() {
                 }
               }}
             >
-              {action === "scenario" ? "Trigger six" : action}
+              {
+                {
+                  start: "Start at standard speed",
+                  advance: "Advance one ball",
+                  scenario: "Trigger six",
+                  speed: "Change interval",
+                  reset: "Reset development match",
+                  regenerate: "Regenerate last commentary",
+                }[action]
+              }
             </button>
           ),
         )}
-        <pre className="whitespace-pre-wrap">
-          {JSON.stringify(data, null, 2)}
-        </pre>
+        {data && (
+          <>
+            <h3>Live operations</h3>
+            <dl>
+              {Object.entries({
+                Demo: data.status,
+                Delivery: data.latest_seq,
+                Innings: data.current_innings,
+                Interval: data.interval_ms + " ms",
+                "Last tick delay": data.tickDelayMs + " ms",
+                "Ticks delayed by a full interval": data.lateTicks,
+                Latest: data.latest?.token,
+                "Fans on this hub": data.connected,
+                Redis: data.redis,
+                "Waiting jobs": data.queue?.waiting ?? "Unavailable",
+                "Commentary jobs": data.commentary
+                  ? data.commentary.depth + " / " + data.commentary.capacity
+                  : "Unavailable",
+                "Active commentary": data.commentary?.active ?? "Unavailable",
+                "Oldest commentary job": data.commentary
+                  ? data.commentary.oldestMs + " ms"
+                  : "Unavailable",
+                "Queue fallbacks": data.commentary?.overflow ?? "Unavailable",
+                AI: data.integrations?.ai,
+                "Ball commentary": data.commentaryMode,
+                "Last broadcast": data.broadcastMs + " ms",
+              }).map(([k, v]) => (
+                <div className="spread" key={k}>
+                  <dt>{k}</dt>
+                  <dd>{String(v)}</dd>
+                </div>
+              ))}
+            </dl>
+            <details>
+              <summary>Diagnostics and recent errors</summary>
+              <pre className="whitespace-pre-wrap">
+                {JSON.stringify(data, null, 2)}
+              </pre>
+            </details>
+          </>
+        )}
       </div>
     </section>
   );

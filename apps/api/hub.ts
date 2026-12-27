@@ -31,11 +31,21 @@ export function hub(server: Server, origins: string[]) {
     p.ws.send(msg);
     return true;
   }
+  function rejectPeer(
+    p: Peer,
+    code: string,
+    message: string,
+    recoverable = false,
+  ) {
+    if (send(p, JSON.stringify({ type: "error", code, message, recoverable })))
+      p.ws.close(recoverable ? 1011 : 1008, message);
+  }
   function apply(p: Peer, n: number, msg: string) {
     if (n <= p.last) return;
     if (n !== p.last + 1) throw Error("gap");
     if (send(p, msg)) p.last = n;
   }
+  // Replay historical balls in bounded 256-row pages up to `high`, then drain live Redis arrivals in sequence order.
   async function replay(p: Peer, first = false) {
     if (p.busy) return;
     p.busy = true;
@@ -45,7 +55,7 @@ export function hub(server: Server, origins: string[]) {
         await sql`select latest_seq,current_cycle,simulation_state from matches where id='demo'`;
       const high = m.latest_seq;
       if (p.last > high) {
-        p.ws.close(1008, "Invalid cursor");
+        rejectPeer(p, "INVALID_CURSOR", "Cursor ahead of match history.");
         return;
       }
       if (first || high > p.last)
@@ -86,7 +96,12 @@ export function hub(server: Server, origins: string[]) {
       metrics.replayMs = Date.now() - start;
     } catch (e) {
       fail(e);
-      p.ws.terminate();
+      rejectPeer(
+        p,
+        "REPLAY_UNAVAILABLE",
+        "Replay unavailable. Reconnect to resume.",
+        true,
+      );
     }
   }
   sub.on("message", (_, raw) => {
@@ -134,10 +149,11 @@ export function hub(server: Server, origins: string[]) {
       ws.on("close", () => peers.delete(p));
       ws.on("error", () => ws.terminate());
       ws.on("pong", () => (p.alive = true));
-      ws.on("message", () => ws.close(1008, "Read only"));
+      ws.on("message", () => rejectPeer(p, "READ_ONLY", "Read only"));
       void replay(p, true);
     });
   });
+  // Safety net: catch up peers even if a Redis Pub/Sub frame was dropped during restart or reconnect.
   const check = loop(400, async () => {
     if (!peers.size) return;
     const [m] = await sql`select latest_seq from matches where id='demo'`;
@@ -152,6 +168,7 @@ export function hub(server: Server, origins: string[]) {
         if (!p.busy && row.seq === p.last + 1) apply(p, row.seq, raw);
     }
   });
+  // Drop half-open TCP peers that miss two heartbeat intervals.
   const pulse = setInterval(() => {
     for (const p of peers) {
       if (!p.alive) {

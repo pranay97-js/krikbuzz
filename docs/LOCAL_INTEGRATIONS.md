@@ -26,3 +26,7 @@ Press the microphone in Ask the match, allow microphone access, speak and stop. 
 ## Verification
 
 On this local fixture LOCAL_INTEGRATIONS=1 watches .env for changes to the AI and VAPID settings. Allow about two seconds. A production process requires a restart. The admin operations view includes server-side configuration status. Use npm.cmd run integrations:check for a local check that hides keys. Run npm.cmd run integrations:live for an explicit live check with two moderation examples and one commentary request. Run npm.cmd run test:integration on the isolated fixture for a positive chat broadcast test when AI_KEY is present. That suite creates fans and advances play.
+
+## Short commentary demo
+
+New setups default to AI_COMMENTARY=off. In Admin select **Run AI commentary for six deliveries** and confirm. The provider is eligible for the next six delivery events for up to 60 seconds. Later deliveries automatically use local commentary. A timeout can still produce a fallback. This switch does not disable hosted questions, moderation, regeneration or innings summaries. Clear AI_KEY to prevent all hosted use.

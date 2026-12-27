@@ -14,3 +14,5 @@ Start-Process -WindowStyle Hidden -WorkingDirectory "$PWD\.local" -FilePath "$PW
 Wait for both logs to report readiness and run npm.cmd run dev. For the PWA, use npm.cmd run preview in a second terminal with the build present. Start the optional second API in a third terminal by setting $env:PORT='4001' before npm.cmd run api. To return to the standard Compose workflow, use a fresh .env from the example with the Compose ports and its own database credentials. Never point integration tests at a production database.
 
 To stop the hidden project processes inspect them with Get-CimInstance Win32_Process. Match the executable and arguments to the paths and ports above before ending a process. Use pg_ctl stop with the .local/pg data directory and redis-cli -p 6398 shutdown for the databases when those utilities are available.
+
+The Docker stall recorded above was resolved during the 26 December verification. A separate Docker stack passed restart and browser checks and was stopped. The active native preview was rebuilt and restarted. See [current measurements](qa/CURRENT_VERIFICATION.md).

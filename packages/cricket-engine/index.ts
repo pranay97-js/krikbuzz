@@ -21,8 +21,14 @@ export const outcomes = [
   "Nb",
   "B",
   "Lb",
+  "Nb+1",
+  "Nb+2",
+  "Nb+3",
+  "Nb+4",
+  "Nb+6",
 ] as const;
 export type Outcome = (typeof outcomes)[number];
+// Match-wide outcome draw seeded by sequence so every replay or hub produces the same ball.
 export function draw(seed: number): Outcome {
   let x = Math.imul(seed ^ 0x945a, 0x45d9f3b);
   x = Math.imul(x ^ (x >>> 16), 0x45d9f3b);
@@ -67,6 +73,7 @@ export const upcoming = (s: Score) =>
           over: Math.floor(s.legalBalls / 6) + (s.deliveries ? 2 : 1),
         }
       : null;
+// Score one delivery purely; callers persist the returned snapshot and event atomically.
 export function deliver(
   prev: Score,
   token: Outcome,
@@ -76,17 +83,19 @@ export function deliver(
 ) {
   const s = { ...prev };
   if (s.end) throw Error("innings closed");
+  // Bowled is not a valid dismissal on a free hit in this simplified T20 ruleset.
   if (s.free && token === "W") token = "0";
-  const isLegal = token !== "Wd" && token !== "Nb",
+  const noBall = token.startsWith("Nb"),
+    isLegal = token !== "Wd" && !noBall,
     isWicket = token === "W";
-  const batterRuns = Number(token) || 0,
-    extras = +["Wd", "Nb", "B", "Lb"].includes(token),
+  const batterRuns = Number(noBall ? token.slice(3) : token) || 0,
+    extras = +(noBall || ["Wd", "B", "Lb"].includes(token)),
     runs = batterRuns + extras;
   const over = Math.floor(s.legalBalls / 6) + 1,
     delivery = ++s.deliveries;
   const [striker, nonStriker] = [s.a, s.b].map((i) => squads[s.innings - 1][i]),
     bowler = squads[2 - s.innings][s.bowler];
-  s.free = token === "Nb" || (s.free && !isLegal);
+  s.free = noBall || (s.free && !isLegal);
   s.legalBalls += +isLegal;
   s.runs += runs;
   s.overRuns += runs;
@@ -97,10 +106,11 @@ export function deliver(
     if (s.wickets < 10) s.a = s.wickets + 1;
     s.partnership = s.standBalls = 0;
   }
+  // Rotate strike on odd legal totals, or odd batting runs off an illegal delivery.
   const swap = () => {
     [s.a, s.b] = [s.b, s.a];
   };
-  if (isLegal && runs % 2) swap();
+  if ((isLegal ? runs : batterRuns) % 2) swap();
   const overEnd = isLegal && s.legalBalls % 6 === 0,
     overTotal = s.overRuns;
   if (overEnd) {
@@ -115,6 +125,10 @@ export function deliver(
     s.wickets === 10 ||
     s.legalBalls === 120 ||
     (!!s.target && s.runs >= s.target);
+  if (s.end) {
+    s.free = false;
+    s.required = 0;
+  }
   if (s.end && s.target)
     s.result =
       s.runs >= s.target
@@ -178,11 +192,12 @@ export function stats(balls: Ball[]) {
       q = bowl.find((x) => x.name === d.bowler)!;
     p.r += d.batterRuns;
     p.b += +(d.token !== "Wd");
-    p.f += +(d.token === "4");
-    p.six += +(d.token === "6");
+    p.f += +(d.batterRuns === 4);
+    p.six += +(d.batterRuns === 6);
     q.used = true;
     q.b += +d.isLegal;
     q.w += +d.isWicket;
+    // Byes and leg byes never count against the bowler, preserving maiden overs.
     const charge = d.batterRuns + +!d.isLegal;
     q.r += charge;
     conceded += charge;
@@ -190,7 +205,7 @@ export function stats(balls: Ball[]) {
       q.m += +(conceded === 0);
       conceded = 0;
     }
-    if (d.extras) extras[d.token]++;
+    if (d.extras) extras[d.token.startsWith("Nb") ? "Nb" : d.token]++;
     totals[d.over - 1] = d.overTotal;
     stand += d.runs;
     if (d.isWicket) {

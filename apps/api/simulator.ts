@@ -14,8 +14,16 @@ export async function advance(
 ) {
   const started = Date.now();
   return sql.begin(async (t) => {
-    const m = await current(t);
-    if (action === "tick" && !m.ready) return;
+    // A second hub can take the next tick without queueing behind a busy scorer.
+    const automatic = action === "tick";
+    const m = automatic
+      ? (
+          await t`select *, extract(epoch from (clock_timestamp()-due))*1000 as late_ms
+          from matches where id='demo' and due<=clock_timestamp()
+          for update skip locked`
+        )[0]
+      : await current(t);
+    if (!m) return;
     if (action === "speed" || action === "start") {
       await t`update matches set interval_ms=${interval ?? 2000},due=now() where id='demo'`;
       return;
@@ -26,7 +34,7 @@ export async function advance(
     if (s.result || action === "reset") {
       if (!s.result) {
         await t`update match_cycles set ended_at=now(),result='Reset' where match_id='demo' and cycle=${c}`;
-        await t`update predictions set status='void' where cycle=${c} and status='pending'`;
+        await t`update predictions set status='void' where match_id='demo' and cycle=${c} and status='pending'`;
       }
       c++;
       s = initial();
@@ -50,6 +58,7 @@ export async function advance(
         await emit(t, "prediction_result", { ...key, runs: b.overTotal });
         const ranks = new Map(before.map((p) => [p.user_id, p.rank]));
         await emit(t, "leaderboard", {
+          cycle: c,
           rows: (await board(t, c)).map((p) => ({
             ...p,
             movement: (ranks.get(p.user_id) ?? p.rank) - p.rank,
@@ -59,14 +68,25 @@ export async function advance(
       metrics.settlementMs = Date.now() - start;
     }
     if (s.end) {
-      await t`update predictions set status='void' where cycle=${c} and innings=${s.innings} and status='pending'`;
+      await t`update predictions set status='void' where match_id='demo' and cycle=${c} and innings=${s.innings} and status='pending'`;
       await emit(t, "innings_end", { ...key, score: s });
       if (s.result) {
         await t`update match_cycles set ended_at=now(),result=${s.result} where match_id='demo' and cycle=${c}`;
         await emit(t, "match_end", { ...key, result: s.result });
       }
     }
-    await t`update matches set current_cycle=${c},latest_seq=${seq},simulation_state=${t.json(s)},updated_at=clock_timestamp(),due=clock_timestamp()+interval_ms*interval '1 millisecond' where id='demo'`;
+    // Anchor normal ticks to their scheduled time. After a pause, recover
+    // at most 10% per interval, never by emitting a burst of overdue balls.
+    await t`update matches set current_cycle=${c},latest_seq=${seq},simulation_state=${t.json(s)},updated_at=clock_timestamp(),
+      due=case when ${automatic} then greatest(
+        due+interval_ms*interval '1 millisecond',
+        clock_timestamp()+interval_ms*interval '0.9 milliseconds')
+        else clock_timestamp()+interval_ms*interval '1 millisecond' end
+      where id='demo'`;
+    if (automatic) {
+      metrics.tickDelayMs = Math.round(Number(m.late_ms));
+      if (metrics.tickDelayMs >= m.interval_ms) metrics.lateTicks++;
+    }
     metrics.balls++;
     metrics.processingMs = Date.now() - started;
     metrics.interval = m.interval_ms;

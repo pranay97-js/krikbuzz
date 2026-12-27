@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { it, expect, beforeAll } from "vitest";
 import WebSocket from "ws";
+import { once } from "node:events";
 import { setTimeout as sleep } from "node:timers/promises";
 import { createHmac } from "node:crypto";
 import { answer, refusal } from "../../packages/shared/answers";
@@ -55,6 +56,9 @@ it("identity and role enforcement", async () => {
   ).toBe(401);
   expect((await call("simulate", {})).status).toBe(401);
   expect((await call("simulate", {}, token)).status).toBe(403);
+  expect((await call("simulate", { action: "commentary" }, token)).status).toBe(
+    403,
+  );
   const head =
     token.split(".")[0] +
     "." +
@@ -67,6 +71,58 @@ it("identity and role enforcement", async () => {
       .digest("base64url");
   expect((await call("simulate", {}, expired)).status).toBe(401);
 });
+it.each(["INVALID_CURSOR", "READ_ONLY"])(
+  "reports %s without a cursor",
+  async (code) => {
+    const since =
+      code === "INVALID_CURSOR"
+        ? 2147483647
+        : (await call("snapshot")).data.seq;
+    const ws = new WebSocket(
+      host.replace("http", "ws") + "/ws?matchId=demo&since=" + since,
+    );
+    const errors: unknown[] = [];
+    ws.on("message", (raw) => {
+      const event = JSON.parse(raw.toString());
+      if (event.type === "error") errors.push(event);
+      if (event.type === "match_snapshot" && code === "READ_ONLY")
+        ws.send("write");
+    });
+    try {
+      const [close] = await once(ws, "close", {
+        signal: AbortSignal.timeout(4000),
+      });
+      expect(close).toBe(1008);
+      expect(errors).toEqual([
+        {
+          type: "error",
+          code,
+          recoverable: false,
+          message: expect.any(String),
+        },
+      ]);
+    } finally {
+      ws.terminate();
+    }
+  },
+);
+it.skipIf(!process.env.ADMIN_EMAIL)(
+  "exposes bounded commentary telemetry to admins only",
+  async () => {
+    expect((await call("ops", undefined, token)).status).toBe(403);
+    const r = await call("ops", undefined, admin);
+    expect(r.status).toBe(200);
+    const queue = r.data.commentary;
+    expect(queue.capacity).toBe(16);
+    expect(queue.depth).toBeLessThanOrEqual(queue.capacity);
+    expect(queue.oldestMs).toBeGreaterThanOrEqual(0);
+    expect(queue.overflow).toBeGreaterThanOrEqual(0);
+    if (!process.env.AI_KEY)
+      expect(
+        (await call("simulate", { action: "commentary" }, admin)).status,
+      ).toBe(503);
+  },
+);
 it("Q&A matches persisted innings and refuses invention", async () => {
   const q = "Who is the top scorer?",
     r = (await call("ask", { question: q })).data;
@@ -206,14 +262,21 @@ it.skipIf(!process.env.AI_KEY)(
           if (e.type === "chat" && e.text === text) resolve(e.id);
         }),
       );
-      const r = await call("chat", { text }, guest.data.token);
+      const id = crypto.randomUUID();
+      const r = await call("chat", { text, id }, guest.data.token);
       expect(r.status).toBe(200);
       expect(await seen).toBe(r.data.id);
+      expect(r.data.id).toBe(id);
+      expect(await call("chat", { text, id }, guest.data.token)).toEqual(r);
       expect(
-        (await call("chat")).data.some(
+        (await call("chat", { text: text + "!", id }, guest.data.token)).status,
+      ).toBe(409);
+      expect((await call("chat", { text, id }, token)).status).toBe(409);
+      expect(
+        (await call("chat")).data.filter(
           (m: { id: string }) => m.id === r.data.id,
         ),
-      ).toBe(true);
+      ).toHaveLength(1);
     } finally {
       ws.terminate();
     }

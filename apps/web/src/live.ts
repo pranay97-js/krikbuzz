@@ -64,6 +64,7 @@ const db = new Promise<IDBDatabase>((resolve, reject) => {
   req.onsuccess = () => resolve(req.result);
   req.onerror = reject;
 });
+// Keep only the public match snapshot in IndexedDB so offline reloads never cache private auth or chat data.
 async function save() {
   const { balls, summaries, venue, cycle, seq } = get();
   (await db)
@@ -138,7 +139,7 @@ export async function connect() {
       if (get().status === "Back live") set({ status: "Live", notice: "" });
     }, 1800);
     for (const k of ["predictions", "leaderboard", "chat"]) void invalidate(k);
-    if (recovering)
+    if (recovering || get().balls.some((b) => !b.commentary))
       api("snapshot")
         .then((r) => {
           if (r.cycle === get().cycle)
@@ -158,6 +159,11 @@ export async function connect() {
     reset();
     const d = JSON.parse(e.data),
       s = get();
+    if (d.type === "error") {
+      if (d.code === "INVALID_CURSOR") set({ seq: 0 });
+      set({ status: "Reconnecting", notice: d.message });
+      return;
+    }
     if (d.type === "match_snapshot") {
       high = d.seq;
       missed = d.missing;
@@ -166,6 +172,7 @@ export async function connect() {
       else ready();
     }
     if (d.type === "ball") {
+      // Only consecutive, newly applied ball events advance the client cursor; gaps trigger a clean reconnect replay.
       if (d.seq <= s.seq) return;
       if (d.seq !== s.seq + 1) {
         socket.close();
@@ -190,18 +197,23 @@ export async function connect() {
       if (d.seq === high) ready();
       if (d.seq >= high) void save().catch(() => {});
     }
-    if (d.type === "commentary")
-      set({
-        balls: s.balls.map((b) =>
-          b.seq === d.seq
-            ? { ...b, commentary: d.commentary, provider: d.provider }
-            : b,
-        ),
-      });
+    if (d.type === "commentary") {
+      if (s.balls.some((b) => b.seq === d.seq)) {
+        set({
+          balls: s.balls.map((b) =>
+            b.seq === d.seq
+              ? { ...b, commentary: d.commentary, provider: d.provider }
+              : b,
+          ),
+        });
+        void save().catch(() => {});
+      }
+    }
     if (d.type === "chat") void invalidate("chat");
     if (d.type === "summary")
       set({ summaries: [d, ...s.summaries].slice(0, 2) });
-    if (d.type === "leaderboard") query.setQueryData(["leaderboard"], d.rows);
+    if (d.type === "leaderboard" && (!d.cycle || d.cycle === s.cycle))
+      query.setQueryData(["leaderboard"], d.rows);
     if (d.type === "prediction_result") void invalidate("predictions");
   };
   socket.onclose = () => {
@@ -225,7 +237,7 @@ window.addEventListener("online", () => {
   ws?.close();
   void connect();
 });
-api("/api/auth/me")
+api("/api/auth/session")
   .then((user) => set({ user }))
   .catch(() => {});
 void connect();

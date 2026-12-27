@@ -18,7 +18,17 @@ import {
   fail,
 } from "./store";
 import { hub, valid } from "./hub";
-import { redis, queue, replies, request, loop, publish } from "./bus";
+import {
+  redis,
+  queue,
+  replies,
+  request,
+  loop,
+  publish,
+  commentary,
+  commentaryStats,
+  regenerate,
+} from "./bus";
 import { advance } from "./simulator";
 import { outcomes, upcoming } from "../../packages/cricket-engine";
 import { answer, abusive } from "../../packages/shared/answers";
@@ -112,10 +122,14 @@ for (const path of ["signup", "login"]) {
         u = { id: row.id, email: row.email, name: row.name, role: row.role };
       }
       const token = app.jwt.sign({ ...u });
+      const secure =
+        req.headers["x-forwarded-proto"] === "https" ||
+        req.headers.origin?.startsWith("https:") ||
+        origins[0].startsWith("https:");
       res.setCookie("session", token, {
         httpOnly: true,
         sameSite: "strict",
-        secure: origins[0].startsWith("https:"),
+        secure,
         path: "/",
         maxAge: 3600,
       });
@@ -123,12 +137,30 @@ for (const path of ["signup", "login"]) {
     },
   );
 }
+app.get("/api/auth/session", async (req) => {
+  try {
+    await req.jwtVerify();
+    const { id, email, name, role } = user(req);
+    return { id, email, name, role };
+  } catch {
+    return null;
+  }
+});
 app.get("/api/auth/me", restricted, async (req) => {
   const { id, email, name, role } = user(req);
   return { id, email, name, role };
 });
-app.post("/api/auth/logout", async (_, res) => {
-  res.clearCookie("session", { path: "/" });
+app.post("/api/auth/logout", async (req, res) => {
+  const secure =
+    req.headers["x-forwarded-proto"] === "https" ||
+    req.headers.origin?.startsWith("https:") ||
+    origins[0].startsWith("https:");
+  res.clearCookie("session", {
+    path: "/",
+    httpOnly: true,
+    sameSite: "strict",
+    secure,
+  });
   return { ok: true };
 });
 app.get("/api/matches", async () => orm.select().from(matches));
@@ -151,7 +183,7 @@ app.get(base + "snapshot", async () =>
     const balls =
       await t`select data,text,provider from balls left join commentaries on balls.match_id=commentaries.match_id and seq=ball_seq where balls.match_id='demo' and cycle=${m.cycle} order by seq`;
     const summaries =
-      await t`select * from innings_summaries order by created_at desc limit 2`;
+      await t`select * from innings_summaries where match_id='demo' order by created_at desc limit 2`;
     return {
       ...m,
       balls: balls.map((r) => ({
@@ -181,7 +213,7 @@ app.post(base + "predictions", restricted, async (req, res) => {
       innings: z.number().int(),
       over: z.number().int(),
       bucket: z.enum(["0-5", "6-10", "11+"]),
-      cycle: z.number().optional(),
+      cycle: z.number().int().positive().optional(),
     })
     .parse(req.body);
   const result = await sql.begin(async (t) => {
@@ -207,6 +239,7 @@ app.get(
   async () =>
     sql`select chat_messages.id,name,text,chat_messages.created_at from chat_messages join users on users.id=user_id where match_id='demo' order by chat_messages.created_at desc limit 60`,
 );
+// Atomic Redis sliding-window rate limiter: max 5 chat messages per user in any 10-second window.
 const rolling = `local t=redis.call('TIME')
 local now=t[1]*1000+math.floor(t[2]/1000)
 redis.call('ZREMRANGEBYSCORE',KEYS[1],0,now-10000)
@@ -222,6 +255,17 @@ app.post(base + "chat", restricted, async (req, res) => {
     })
     .parse(req.body);
   const u = user(req);
+  async function previous() {
+    const [prior] =
+      await sql`select id,text,created_at,user_id from chat_messages where id=${id} and match_id='demo'`;
+    if (!prior) return;
+    if (prior.user_id !== u.id || prior.text !== text)
+      return res.code(409).send({ error: "Message ID already used." });
+    return { id, text, created_at: prior.created_at, name: u.name };
+  }
+  // Check idempotent retry first so a re-sent message UUID returns the saved row without charging quota or re-moderating.
+  const saved = await previous();
+  if (saved || res.sent) return saved;
   const wait = Number(
     await redis.eval(rolling, 1, "chat:" + u.id, crypto.randomUUID()),
   );
@@ -245,13 +289,15 @@ app.post(base + "chat", restricted, async (req, res) => {
       .send({ error: "Moderation unavailable. Message was not sent." });
   if (safe !== true)
     return res.code(422).send({ error: "Message rejected by moderation." });
-  return sql.begin(async (t) => {
+  const inserted = await sql.begin(async (t) => {
     const [row] =
-      await t`insert into chat_messages(id,match_id,user_id,text) values(${id},'demo',${u.id},${text}) returning id,text,created_at`;
+      await t`insert into chat_messages(id,match_id,user_id,text) values(${id},'demo',${u.id},${text}) on conflict(id) do nothing returning id,text,created_at`;
+    if (!row) return null;
     const message = { ...row, name: u.name };
     await emit(t, "chat", message);
     return message;
   });
+  return inserted ?? previous();
 });
 app.post(
   base + "ask",
@@ -285,19 +331,36 @@ app.get(base + "ops", ops, async () => ({
   integrations: status(),
   connected: live.count(),
   redis: redis.status,
+  commentaryMode: !env.AI_KEY
+    ? "offline"
+    : env.AI_COMMENTARY === "on"
+      ? "continuous"
+      : "on demand",
+  commentaryUntil:
+    redis.status === "ready" ? Number(await redis.get("commentaryUntil")) : 0,
+  commentary: redis.status === "ready" ? await commentaryStats() : null,
   queue: redis.status === "ready" ? await queue.getJobCounts() : null,
   failures:
     redis.status === "ready"
       ? await redis.mget("aiFailures", "moderationFailures")
       : null,
-  latest: (await sql`select data from balls order by seq desc limit 1`)[0]
-    ?.data,
+  latest: (
+    await sql`select data from balls where match_id='demo' order by seq desc limit 1`
+  )[0]?.data,
 }));
 app.post(base + "simulate", ops, async (req, res) => {
   const { action, interval, token, seq } = z
     .object({
       action: z
-        .enum(["advance", "start", "speed", "scenario", "reset", "regenerate"])
+        .enum([
+          "advance",
+          "start",
+          "speed",
+          "scenario",
+          "reset",
+          "regenerate",
+          "commentary",
+        ])
         .default("advance"),
       interval: z.number().int().min(100).max(3000).optional(),
       token: z.enum(outcomes).optional(),
@@ -306,11 +369,27 @@ app.post(base + "simulate", ops, async (req, res) => {
     .parse(req.body ?? {});
   if (action === "reset" && env.NODE_ENV === "production")
     return res.code(403).send({ error: "Development only." });
+  if (action === "commentary") {
+    if (!env.AI_KEY || redis.status !== "ready")
+      return res.code(503).send({ error: "Hosted commentary unavailable." });
+    if (env.AI_COMMENTARY === "on")
+      return res
+        .code(409)
+        .send({ error: "Continuous commentary already active." });
+    const [{ seq }] =
+      await sql`select latest_seq seq from matches where id='demo'`;
+    const until = seq + 6;
+    await redis.set("commentaryUntil", String(until), "EX", 60);
+    return { until };
+  }
   if (action === "regenerate") {
     const [r] =
       await sql`select data from balls where seq=${seq ?? 0} and match_id='demo'`;
     if (!r) return res.code(404).send({ error: "Unknown ball." });
-    await queue.add("regenerate", r.data);
+    if (redis.status !== "ready" || !(await regenerate(r.data)))
+      return res
+        .code(503)
+        .send({ error: "Commentary queue busy. Try again shortly." });
     return { queued: true };
   }
   return (
@@ -346,11 +425,14 @@ await app.listen({
   port: Number(env.PORT || 4000),
   host: env.HOST || "127.0.0.1",
 });
+// Run independent background loops: match ticking (50 ms check) and transactional outbox relay (40 ms).
+// Both are safe across multiple API replicas via PostgreSQL locks.
 const timers = [loop(50, () => advance()), loop(40, publish)];
 async function stop() {
   timers.forEach(clearInterval);
   live.close();
   await app.close();
+  await commentary.close();
   await queue.close();
   await replies.close();
   redis.disconnect();
