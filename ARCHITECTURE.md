@@ -24,6 +24,26 @@ The SQL migration stores users and players separately. A single demo row carries
 | `event_outbox` | `id bigserial` | Transactional publication log (`published_at`, `queued_at`) |
 | `push_subscriptions` | `endpoint` | Allowlisted Web Push subscriptions scoped by `user_id` |
 
+```mermaid
+erDiagram
+  matches ||--o{ match_cycles : contains
+  match_cycles ||--o{ innings : contains
+  innings ||--o{ balls : records
+  balls ||--o| commentaries : describes
+  innings ||--o| innings_summaries : summarizes
+  matches ||--o{ event_outbox : publishes
+  matches ||--o{ chat_messages : receives
+  match_cycles ||--o{ predictions : scopes
+  users ||--o{ predictions : submits
+  users ||--o{ chat_messages : writes
+  users ||--o{ push_subscriptions : registers
+```
+
+## High-Level & Low-Level Views
+
+![High-level design](docs/HLD.png)
+![Low-level design](docs/LLD.png)
+
 ## Key Design Trade-offs
 
 | Decision | Trade-off | Rationale |

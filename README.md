@@ -7,6 +7,32 @@ Watch Mumbai Meteors play Delhi Falcons in a continuous simulated T20. Each ball
 ![Desktop match centre](docs/1440.png)
 [Mobile view](docs/390.png)
 
+## Architecture
+
+![Krikbuzz Live system architecture](docs/Architecture.png)
+
+| High-Level Design | Low-Level Design (Delivery 124) |
+|---|---|
+| ![High-level design](docs/HLD.png) | ![Low-level design](docs/LLD.png) |
+
+## Repository Structure
+
+```text
+apps/
+  api/                 Fastify REST API, WebSocket replay hub, simulator, outbox publisher
+  worker/              BullMQ worker (AI narration, chat moderation, summaries, Web Push)
+  web/                 React 19 + Vite PWA match centre, scorecard, charts & fan tools
+packages/
+  cricket-engine/      Pure T20 scoring reducer, outcome draw, stats & over calculations
+  shared/              Deterministic grounded Q&A engine & moderation screen
+database/migrations/   PostgreSQL 17 schema, constraints & partial indexes
+infra/                 Nginx & single-container Render deployment configs
+scripts/               Integration checks, VAPID key generator & Windows monitor
+tests/                 Unit, integration, load, restart, k6 & QA verification harnesses
+e2e/                   Playwright browser & live wicket notification tests
+docs/                  Architecture diagrams (PNG), API & OpenAPI specs, runbooks
+```
+
 ## Clean Windows checkout
 
 Use Node 24 or newer with npm and Docker Desktop running Linux containers. For the existing local setup, see [Windows](docs/WINDOWS.md) and [integration settings](docs/LOCAL_INTEGRATIONS.md). From the repository root in PowerShell run
