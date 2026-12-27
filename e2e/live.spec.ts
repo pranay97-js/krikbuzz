@@ -13,7 +13,7 @@ test("live desktop and mobile scorecard", async ({ page }) => {
     ).toBeLessThanOrEqual(width);
     if ([390, 1440].includes(width))
       await page.screenshot({
-        path: "docs/" + width + ".png",
+        path: "docs/screenshots/" + width + ".png",
         animations: "disabled",
       });
   }

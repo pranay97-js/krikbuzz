@@ -4,7 +4,7 @@ A project and architecture guide for fans, developers and operators
 
 Krikbuzz Live runs a continuous simulated T20 match between the Mumbai Meteors and Delhi Falcons at Marine Oval, Mumbai. Open the home page to watch the next delivery, inspect both innings or ask a question about the score. The teams are fictional and the simulator supplies the deliveries.
 
-![Desktop match centre from the repository](1440.png)
+![Desktop match centre from the repository](screenshots/1440.png)
 
 ### A first visit
 
@@ -27,7 +27,7 @@ Sign in to submit a pick at `/predict` or post in `/chat` when moderation is ava
 
 Think of the scorecard as a shared record. PostgreSQL holds the official score, Redis tells every connected server that something changed, and each browser keeps a copy for display. A separate worker adds commentary without delaying play.
 
-[![Krikbuzz Live architecture showing live traffic, database access and background jobs](Architecture.png)](Architecture.pdf)
+![Krikbuzz Live architecture showing live traffic, database access and background jobs](diagrams/Architecture.png)
 
 Green arrows show live traffic, blue arrows show database access and dashed amber arrows show background jobs. The sample score comes from delivery 124 in section 3.
 

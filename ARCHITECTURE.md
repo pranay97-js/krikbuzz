@@ -1,8 +1,8 @@
 # Krikbuzz Live
 
-![Krikbuzz Live system architecture](docs/Architecture.png)
+![Krikbuzz Live system architecture](docs/diagrams/Architecture.png)
 
-Detailed visual references: [Project guide](docs/PROJECT_GUIDE.md) · [High-level design](docs/HLD.png) · [Low-level design](docs/LLD.png) · [Diagram sheets](docs/design/). The diagrams trace deployment, data ownership, scoring transactions, prediction races, replay, worker queues, and moderated chat.
+Detailed visual references: [Project guide](docs/PROJECT_GUIDE.md) · [High-level design](docs/diagrams/HLD.png) · [Low-level design](docs/diagrams/LLD.png) · [Diagram sheets](docs/diagrams/). The diagrams trace deployment, data ownership, scoring transactions, prediction races, replay, worker queues, and moderated chat.
 
 PostgreSQL owns the match cursor and transactional event outbox. Redis distributes committed events to independent ws hubs. BullMQ runs deferred AI and push work. React derives views from a public current-cycle snapshot and ordered deliveries.
 ## Ownership and data
@@ -41,8 +41,8 @@ erDiagram
 
 ## High-Level & Low-Level Views
 
-![High-level design](docs/HLD.png)
-![Low-level design](docs/LLD.png)
+![High-level design](docs/diagrams/HLD.png)
+![Low-level design](docs/diagrams/LLD.png)
 
 ## Key Design Trade-offs
 

@@ -1,19 +1,19 @@
 # Krikbuzz Live
 
-[Project & Architecture Guide](docs/PROJECT_GUIDE.md) · [System Diagram](docs/Architecture.png) · [HLD](docs/HLD.png) · [LLD](docs/LLD.png) · [API Docs](docs/API.md)
+[Project & Architecture Guide](docs/PROJECT_GUIDE.md) · [System Diagram](docs/diagrams/Architecture.png) · [HLD](docs/diagrams/HLD.png) · [LLD](docs/diagrams/LLD.png) · [API Docs](docs/API.md)
 
 Watch Mumbai Meteors play Delhi Falcons in a continuous simulated T20. Each ball is written to PostgreSQL before publication. Sign in for next-over picks and moderated chat. Anyone can follow the score, inspect both innings and ask questions.
 
-![Desktop match centre](docs/1440.png)
-[Mobile view](docs/390.png)
+![Desktop match centre](docs/screenshots/1440.png)
+[Mobile view](docs/screenshots/390.png)
 
 ## Architecture
 
-![Krikbuzz Live system architecture](docs/Architecture.png)
+![Krikbuzz Live system architecture](docs/diagrams/Architecture.png)
 
 | High-Level Design | Low-Level Design (Delivery 124) |
 |---|---|
-| ![High-level design](docs/HLD.png) | ![Low-level design](docs/LLD.png) |
+| ![High-level design](docs/diagrams/HLD.png) | ![Low-level design](docs/diagrams/LLD.png) |
 
 ## Repository Structure
 
@@ -30,7 +30,11 @@ infra/                 Nginx & single-container Render deployment configs
 scripts/               Integration checks, VAPID key generator & Windows monitor
 tests/                 Unit, integration, load, restart, k6 & QA verification harnesses
 e2e/                   Playwright browser & live wicket notification tests
-docs/                  Architecture diagrams (PNG), API & OpenAPI specs, runbooks
+docs/
+  diagrams/            Architecture, HLD & LLD PNG diagrams (plus detailed sheets)
+  screenshots/         Desktop (1440px) & mobile (390px) captures
+  benchmarks/          k6, load, restart & Redis-outage JSON/TXT reports
+  *.md, openapi.json   API spec, replay protocol, guardrails, scaling & runbooks
 ```
 
 ## Clean Windows checkout

@@ -6,4 +6,5 @@ node_modules
 .local
 *.log
 test-results
-docs/*.png
+docs/screenshots/*.png
+docs/diagrams/*.png

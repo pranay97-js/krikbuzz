@@ -126,7 +126,7 @@ const result = {
 };
 console.log(result);
 writeFileSync(
-  "docs/load.json",
+  "docs/benchmarks/load.json",
   JSON.stringify({ ...result, perDelivery }, null, 2),
 );
 clients.forEach((c) => c.ws!.close());

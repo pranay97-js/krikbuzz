@@ -67,7 +67,7 @@ try {
   const result = { start, high, seen, date: new Date() };
   console.log(result);
   writeFileSync(
-    process.env.RESTART_REPORT || "docs/restart.json",
+    process.env.RESTART_REPORT || "docs/benchmarks/restart.json",
     JSON.stringify(result, null, 2),
   );
 } finally {
