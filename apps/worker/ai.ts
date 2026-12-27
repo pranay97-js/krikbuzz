@@ -72,6 +72,7 @@ export async function moderate(text: string) {
   const decision = await withTimeoutRetry(classify, 5000, 3000);
   return z.object({ safe: z.boolean() }).strict().parse(decision).safe;
 }
+// Reject anything outside the precomputed sentence list so the model can never alter scores or invent details.
 export function validated(output: unknown, options: string[]) {
   const { line } = z.object({ line: z.string() }).strict().parse(output);
   if (!options.includes(line)) throw Error("Invalid facts");
