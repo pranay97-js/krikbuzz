@@ -72,7 +72,7 @@ export async function moderate(text: string) {
   const decision = await withTimeoutRetry(classify, 5000, 3000);
   return z.object({ safe: z.boolean() }).strict().parse(decision).safe;
 }
-// Reject anything outside the precomputed sentence list so the model can never alter scores or invent details.
+// The model picks a sentence. Reject any change to its wording or numbers.
 export function validated(output: unknown, options: string[]) {
   const { line } = z.object({ line: z.string() }).strict().parse(output);
   if (!options.includes(line)) throw Error("Invalid facts");
@@ -83,7 +83,7 @@ export async function narrate(
   options: string[],
   kind: "ask" | "summary" | "commentary" = "commentary",
 ) {
-  // Keep both interactive attempts inside the API's six-second queue deadline.
+  // Q&A shares a six-second API deadline. Background jobs can wait longer.
   const choose = (timeoutMs: number) =>
     model(
       'Choose and return the best broadcast sentence from options verbatim as JSON {"line":"..."}. Use facts only.',

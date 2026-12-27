@@ -1,0 +1,14 @@
+{
+  "duration": 12457,
+  "checks": [
+    "Separate contexts and role checks",
+    "Two-way chat, literal text, Unicode and reload",
+    "Blocked chat",
+    "Pick, first wide lock, actual settlement and live rank",
+    "Completed match, new cycle, stale answer and ranking cleared",
+    "Offline score converged with persisted snapshot",
+    "Controlled recognition, transcript edit, submit, permission denial",
+    "Logout, reload, login"
+  ],
+  "errors": []
+}

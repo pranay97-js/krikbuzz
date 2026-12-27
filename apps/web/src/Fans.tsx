@@ -302,7 +302,7 @@ export function Chat() {
     [busy, sending] = useState(false),
     [seconds, cool] = useState(0),
     [unread, mark] = useState(false);
-  // Reuse the same UUID across retries after a network failure so the server deduplicates the message.
+  // Retry with the same ID in case the server saved the message before we lost the reply.
   const pendingMessage = useRef<{
     user: string;
     text: string;

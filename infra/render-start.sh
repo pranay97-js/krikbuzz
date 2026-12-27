@@ -1,19 +1,16 @@
 #!/bin/sh
 set -eu
 
-# Render provides PORT (usually 10000) for the public HTTP listener.
-# Keep Fastify on internal 127.0.0.1:4000 so Nginx owns the public origin.
+# Nginx listens on Render's port. Fastify stays on loopback.
 export LISTEN_PORT="${PORT:-10000}"
 export NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=192}"
 
-# Render Nginx site config with injected port
+# Only substitute LISTEN_PORT so nginx can still resolve its own variables.
 envsubst '${LISTEN_PORT}' < /etc/nginx/render.nginx.conf.template > /etc/nginx/conf.d/default.conf
 
-# Run idempotent schema migration and seed before serving traffic
 echo "[render] Running database migration and seed..."
 node --import tsx apps/api/db.ts
 
-# Clean shutdown handler
 API_PID=""
 WORKER_PID=""
 NGINX_PID=""
@@ -26,12 +23,11 @@ cleanup() {
 }
 trap cleanup TERM INT
 
-# Start API hub on loopback port 4000
 echo "[render] Starting API hub on 127.0.0.1:4000..."
 PORT=4000 HOST=127.0.0.1 node --import tsx apps/api/server.ts &
 API_PID=$!
 
-# Wait for API health before starting Nginx
+# Keep the proxy offline until Fastify can serve requests.
 i=0
 until node -e "fetch('http://127.0.0.1:4000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"; do
   i=$((i + 1))
@@ -43,17 +39,15 @@ until node -e "fetch('http://127.0.0.1:4000/api/health').then(r=>process.exit(r.
   sleep 1
 done
 
-# Start BullMQ worker
 echo "[render] Starting BullMQ worker..."
 node --import tsx apps/worker/index.ts &
 WORKER_PID=$!
 
-# Start Nginx in foreground
 echo "[render] Starting Nginx on port ${LISTEN_PORT}..."
 nginx -g "daemon off;" &
 NGINX_PID=$!
 
-# Exit if any core process dies so Render restarts the container
+# If a child exits, stop the others so Render can restart the service.
 while kill -0 "$API_PID" 2>/dev/null && kill -0 "$WORKER_PID" 2>/dev/null && kill -0 "$NGINX_PID" 2>/dev/null; do
   sleep 5
 done

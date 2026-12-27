@@ -14,7 +14,7 @@ export async function advance(
 ) {
   const started = Date.now();
   return sql.begin(async (t) => {
-    // A second hub can take the next tick without queueing behind a busy scorer.
+    // Skip a locked match so another hub can finish scoring it.
     const automatic = action === "tick";
     const m = automatic
       ? (
@@ -75,8 +75,8 @@ export async function advance(
         await emit(t, "match_end", { ...key, result: s.result });
       }
     }
-    // Anchor normal ticks to their scheduled time. After a pause, recover
-    // at most 10% per interval, never by emitting a burst of overdue balls.
+    // Schedule from the previous deadline to avoid drift. After a pause,
+    // shorten each interval by at most 10% so fans don't see a burst of balls.
     await t`update matches set current_cycle=${c},latest_seq=${seq},simulation_state=${t.json(s)},updated_at=clock_timestamp(),
       due=case when ${automatic} then greatest(
         due+interval_ms*interval '1 millisecond',

@@ -113,7 +113,7 @@ async function processJob(job: Job) {
       provider = env.AI_PROVIDER || "groq";
     } catch (e) {
       await redis.incr("aiFailures");
-      // A timeout has already exhausted both calls. Persist verified fallback now.
+      // A timeout here means both attempts expired. Save the local line.
       if (!job.attemptsMade && !isTimeout(e)) throw e;
     }
   }

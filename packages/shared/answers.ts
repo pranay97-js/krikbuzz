@@ -3,7 +3,7 @@ export const refusal = "I can't determine that from the available match data.";
 function count(n: number, unit: string, plural = unit + "s") {
   return n + " " + (n === 1 ? unit : plural);
 }
-// Resolve complete normalized questions strictly against persisted innings data so numbers cannot be invented.
+// Match the whole question so an unsupported qualifier can't change the answer.
 export function answer(question: string, balls: Ball[]) {
   const q = question
     .toLowerCase()
@@ -180,7 +180,7 @@ export function highlights(balls: Ball[]) {
     best.name + " · " + best.w + "/" + best.r,
   ];
 }
-// Preliminary fast screen for English, Hindi/Hinglish abuse, URLs, and repeated-character spam before calling AI moderation.
+// Filter obvious abuse and spam before sending the message for moderation.
 export const abusive = (text: string) =>
   /(?:fuck|bitch|asshole|idiot|stupid|moron|bastard|kill you|go die|kys\b|chuti+ya|madar(?:ch|c)od|bhenchod|bhosd|चूतिया|मादरचोद|https?:|(.)\1{9})/iu.test(
     text.normalize("NFKC"),

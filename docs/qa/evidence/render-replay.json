@@ -1,0 +1,58 @@
+{
+  "offlineMs": 30098,
+  "snapshotAfterReconnectMs": 553,
+  "checkedAt": "2026-12-27T18:09:09.932Z",
+  "baseURL": "https://krikbuzz-cpwq.onrender.com",
+  "asset": "/assets/index-Cwx78EAR.js",
+  "sha256": "5d2fcae37d3d3034220c60ffd16bdb42fe61ed8cdfd213937e357c85ec76e21a",
+  "upgrades": [
+    101,
+    101
+  ],
+  "disconnectedSeconds": 30,
+  "last": 1294,
+  "missingAtReconnect": 15,
+  "received": [
+    1295,
+    1296,
+    1297,
+    1298,
+    1299,
+    1300,
+    1301,
+    1302,
+    1303,
+    1304,
+    1305,
+    1306,
+    1307,
+    1308,
+    1309,
+    1310,
+    1311
+  ],
+  "history": [
+    1295,
+    1296,
+    1297,
+    1298,
+    1299,
+    1300,
+    1301,
+    1302,
+    1303,
+    1304,
+    1305,
+    1306,
+    1307,
+    1308,
+    1309,
+    1310,
+    1311
+  ],
+  "offlineScorecard": [
+    "● You're offline."
+  ],
+  "httpErrors": 0,
+  "pageErrors": 0
+}

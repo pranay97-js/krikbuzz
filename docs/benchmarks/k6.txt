@@ -1,14 +1,12 @@
-
-
-  █ THRESHOLDS 
+THRESHOLDS
 
     checks
     ✓ 'rate==1' rate=100.00%
 
 
-  █ TOTAL RESULTS 
+  █ TOTAL RESULTS
 
-    checks_total.......: 1600    27.172105/s
+    checks_total.......: 1600    26.984093/s
     checks_succeeded...: 100.00% 1600 out of 1600
     checks_failed......: 0.00%   0 out of 1600
 
@@ -17,20 +15,17 @@
     ✓ complete
 
     EXECUTION
-    iteration_duration....: avg=58.87s  min=58.85s med=58.87s  max=58.88s  p(90)=58.87s  p(95)=58.87s 
-    iterations............: 50     0.849128/s
-    vus...................: 50     min=50      max=50
-    vus_max...............: 50     min=50      max=50
+    iteration_duration....: avg=59.27s  min=59.25s med=59.28s  max=59.29s  p(90)=59.28s  p(95)=59.29s
+    iterations............: 50     0.843253/s
+    vus...................: 50     min=50     max=50
+    vus_max...............: 50     min=50     max=50
 
     NETWORK
     data_received.........: 1.0 MB 17 kB/s
-    data_sent.............: 12 kB  204 B/s
+    data_sent.............: 12 kB  202 B/s
 
     WEBSOCKET
-    ws_connecting.........: avg=27.33ms min=9.92ms med=27.08ms max=38.19ms p(90)=36.37ms p(95)=36.75ms
-    ws_msgs_received......: 3450   58.589851/s
-    ws_session_duration...: avg=58.87s  min=58.85s med=58.87s  max=58.87s  p(90)=58.87s  p(95)=58.87s 
-    ws_sessions...........: 50     0.849128/s
-
-
-
+    ws_connecting.........: avg=19.33ms min=2.06ms med=17.77ms max=33.39ms p(90)=31.29ms p(95)=32.04ms
+    ws_msgs_received......: 3450   58.18445/s
+    ws_session_duration...: avg=59.27s  min=59.25s med=59.27s  max=59.29s  p(90)=59.28s  p(95)=59.29s
+    ws_sessions...........: 50     0.843253/s

@@ -45,7 +45,7 @@ export function hub(server: Server, origins: string[]) {
     if (n !== p.last + 1) throw Error("gap");
     if (send(p, msg)) p.last = n;
   }
-  // Replay historical balls in bounded 256-row pages up to `high`, then drain live Redis arrivals in sequence order.
+  // Replay through the snapshot cursor before releasing balls that arrived on Redis.
   async function replay(p: Peer, first = false) {
     if (p.busy) return;
     p.busy = true;
@@ -153,7 +153,7 @@ export function hub(server: Server, origins: string[]) {
       void replay(p, true);
     });
   });
-  // Safety net: catch up peers even if a Redis Pub/Sub frame was dropped during restart or reconnect.
+  // Check PostgreSQL for missed publishes, even when no new ball arrives.
   const check = loop(400, async () => {
     if (!peers.size) return;
     const [m] = await sql`select latest_seq from matches where id='demo'`;
@@ -168,7 +168,7 @@ export function hub(server: Server, origins: string[]) {
         if (!p.busy && row.seq === p.last + 1) apply(p, row.seq, raw);
     }
   });
-  // Drop half-open TCP peers that miss two heartbeat intervals.
+  // Disconnect clients that never answered the last ping.
   const pulse = setInterval(() => {
     for (const p of peers) {
       if (!p.alive) {

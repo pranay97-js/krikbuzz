@@ -55,7 +55,7 @@ describe("audit regression coverage", () => {
   it("swaps incoming batter off strike after a wicket on the last legal ball of an over", () => {
     const balls = play(["0", "0", "0", "0", "0", "W"]);
     expect(balls[5].overEnd).toBe(true);
-    // New batter (index 2) took striker slot before end-of-over swap, so index 1 faces next over
+    // The incoming batter takes strike, then the over ends and the other batter faces.
     expect(balls[5].score.a).toBe(1);
     expect(balls[5].score.b).toBe(2);
     expect(balls[5].score.bowler).toBe(7);

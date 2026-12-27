@@ -1,4 +1,4 @@
-// Run only in the isolated QA lab with the QA_SIX provider fixture.
+// Start the isolated worker with QA_SIX=1 before running this test.
 import "dotenv/config";
 import { writeFileSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";

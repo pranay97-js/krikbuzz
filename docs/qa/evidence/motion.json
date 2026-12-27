@@ -1,0 +1,30 @@
+{
+  "sizes": [
+    {
+      "z": 1.25,
+      "width": 1152,
+      "overflow": 0
+    },
+    {
+      "z": 1.5,
+      "width": 960,
+      "overflow": 0
+    },
+    {
+      "z": 2,
+      "width": 720,
+      "overflow": 0
+    }
+  ],
+  "animations": [
+    "take take6",
+    "take take4",
+    "take takeW"
+  ],
+  "opened": 2,
+  "closed": 1,
+  "reduced": true,
+  "replay": [],
+  "complete": true,
+  "duration": 9622
+}

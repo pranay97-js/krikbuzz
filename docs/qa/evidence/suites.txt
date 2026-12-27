@@ -1,0 +1,35 @@
+Unit tests
+Test Files  5 passed (5)
+Tests  45 passed (45)
+Duration  1.11s (transform 838ms, setup 0ms, import 2.72s, tests 272ms, environment 1ms)
+
+Prettier
+All matched files use Prettier code style!
+
+TypeScript and Vite
+> tsc --noEmit
+dist/assets/index-Cwx78EAR.js                                      476.09 kB │ gzip: 160.09 kB
+✓ built in 10.52s
+precache  31 entries (1350.70 KiB)
+
+No AI key
+Test Files  1 passed (1)
+Tests  11 passed | 1 skipped (12)
+Duration  7.91s (transform 160ms, setup 0ms, import 248ms, tests 7.31s, environment 0ms)
+
+Local provider fixture
+Test Files  1 passed (1)
+Tests  11 passed | 1 skipped (12)
+Duration  7.97s (transform 160ms, setup 0ms, import 252ms, tests 7.37s, environment 0ms)
+
+Integration rerun
+Test Files  1 passed (1)
+Tests  11 passed | 1 skipped (12)
+Duration  7.71s (transform 162ms, setup 0ms, import 261ms, tests 7.15s, environment 0ms)
+
+Playwright rerun
+ok 1 e2e\alerts.spec.ts:3:1 › local notification follows an actual wicket and can be disabled (2.5s)
+ok 2 e2e\live.spec.ts:2:1 › live desktop and mobile scorecard (4.9s)
+ok 3 e2e\live.spec.ts:45:1 › session, guest prediction, chat and expired access (2.5s)
+ok 4 e2e\live.spec.ts:84:1 › public offline reload and catch up (9.7s)
+4 passed (21.7s)

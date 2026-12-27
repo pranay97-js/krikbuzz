@@ -1,4 +1,4 @@
-// Public, read-only local check. No database, credentials or hosted calls.
+// This monitor reads the public feed without signing in or contacting an AI provider.
 import { strict as assert } from "node:assert";
 import { setTimeout as wait } from "node:timers/promises";
 import WebSocket from "ws";

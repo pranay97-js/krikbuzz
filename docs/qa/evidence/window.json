@@ -1,0 +1,53 @@
+{
+  "provider": "local fixture",
+  "until": 715,
+  "rows": [
+    {
+      "seq": 709,
+      "provider": "fallback",
+      "events": 1
+    },
+    {
+      "seq": 710,
+      "provider": "gemini",
+      "events": 1
+    },
+    {
+      "seq": 711,
+      "provider": "gemini",
+      "events": 1
+    },
+    {
+      "seq": 712,
+      "provider": "gemini",
+      "events": 1
+    },
+    {
+      "seq": 713,
+      "provider": "gemini",
+      "events": 1
+    },
+    {
+      "seq": 714,
+      "provider": "gemini",
+      "events": 1
+    },
+    {
+      "seq": 715,
+      "provider": "gemini",
+      "events": 1
+    },
+    {
+      "seq": 716,
+      "provider": "fallback",
+      "events": 1
+    },
+    {
+      "seq": 717,
+      "provider": "fallback",
+      "events": 1
+    }
+  ],
+  "firstMs": 5719,
+  "attempts": 1
+}

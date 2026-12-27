@@ -1,0 +1,31 @@
+{
+  "errors": [],
+  "fast": {
+    "first": {
+      "seq": 98,
+      "cycle": 7
+    },
+    "last": {
+      "seq": 581,
+      "cycle": 9
+    },
+    "ms": 53727
+  },
+  "balls": 581,
+  "cycles": 9,
+  "replayMs": [
+    15,
+    32
+  ],
+  "audit": {
+    "dup_picks": 0,
+    "dup_text": 0,
+    "orphans": 0,
+    "missing_text": 0,
+    "orphan_chat": 0,
+    "incorrect_innings": 0
+  },
+  "recaps": 4,
+  "rolledBack": true,
+  "duration": 58568
+}

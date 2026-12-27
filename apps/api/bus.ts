@@ -13,7 +13,7 @@ export const queue = new Queue("stadium", {
   connection,
   defaultJobOptions: { removeOnComplete: 500, removeOnFail: 100, attempts: 2 },
 });
-// Keep slow narration out of the moderation and question worker pool.
+// A slow commentary request must leave workers free for chat and Q&A.
 export const commentary = new Queue("stadium-commentary", {
   connection,
   defaultJobOptions: { removeOnComplete: 100, removeOnFail: 100, attempts: 2 },
@@ -34,7 +34,7 @@ export async function commentaryStats() {
   };
 }
 async function capacity(t: Tx) {
-  // All producers use this transaction lock, including manual regeneration.
+  // Lock the capacity check and enqueue together, even for manual retries.
   await t`select pg_advisory_xact_lock(9873)`;
   return cap - (await commentary.getJobCountByTypes(...pending));
 }
@@ -51,7 +51,7 @@ replies.on("error", fail);
 export async function request(name: string, data: object) {
   if (redis.status !== "ready") throw Error("queue offline");
   const job = await queue.add(name, data, { priority: 1, attempts: 1 });
-  // Moderation gets a 5 s call and one 3 s timeout retry, plus queue time.
+  // Allow 5 seconds for moderation, 3 for a retry and 1.5 for queueing.
   return job.waitUntilFinished(replies, name === "moderate" ? 9500 : 6000);
 }
 export async function publish() {

@@ -1,0 +1,1019 @@
+{
+  "duration": 27853,
+  "checks": [
+    {
+      "name": "health",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "ms": 40.83
+      }
+    },
+    {
+      "name": "exact health",
+      "pass": true
+    },
+    {
+      "name": "matches",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "ms": 5.48
+      }
+    },
+    {
+      "name": "demo shape",
+      "pass": true
+    },
+    {
+      "name": "signup 0",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "ms": 146.55
+      }
+    },
+    {
+      "name": "fan 0",
+      "pass": true
+    },
+    {
+      "name": "signup 1",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "ms": 146.39
+      }
+    },
+    {
+      "name": "fan 1",
+      "pass": true
+    },
+    {
+      "name": "signup 2",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "ms": 104.4
+      }
+    },
+    {
+      "name": "fan 2",
+      "pass": true
+    },
+    {
+      "name": "signup 3",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "ms": 116.18
+      }
+    },
+    {
+      "name": "fan 3",
+      "pass": true
+    },
+    {
+      "name": "login",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "ms": 116.13
+      }
+    },
+    {
+      "name": "normalized identity",
+      "pass": true
+    },
+    {
+      "name": "admin",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "ms": 147.07
+      }
+    },
+    {
+      "name": "duplicate email",
+      "pass": true,
+      "detail": {
+        "status": 409,
+        "ms": 247.13
+      }
+    },
+    {
+      "name": "invalid email",
+      "pass": true,
+      "detail": {
+        "status": 400,
+        "ms": 6.99
+      }
+    },
+    {
+      "name": "invalid password",
+      "pass": true,
+      "detail": {
+        "status": 400,
+        "ms": 6.02
+      }
+    },
+    {
+      "name": "invalid name",
+      "pass": true,
+      "detail": {
+        "status": 400,
+        "ms": 4.26
+      }
+    },
+    {
+      "name": "unknown login",
+      "pass": true,
+      "detail": {
+        "status": 401,
+        "ms": 6.37
+      }
+    },
+    {
+      "name": "wrong password",
+      "pass": true,
+      "detail": {
+        "status": 401,
+        "ms": 182.33
+      }
+    },
+    {
+      "name": "invalid token",
+      "pass": true,
+      "detail": {
+        "status": 401,
+        "ms": 4.91
+      }
+    },
+    {
+      "name": "fan 403",
+      "pass": true,
+      "detail": {
+        "status": 403,
+        "ms": 9.59
+      }
+    },
+    {
+      "name": "fan ops",
+      "pass": true,
+      "detail": {
+        "status": 403,
+        "ms": 3.95
+      }
+    },
+    {
+      "name": "guest simulate",
+      "pass": true,
+      "detail": {
+        "status": 401,
+        "ms": 4.17
+      }
+    },
+    {
+      "name": "guest predictions",
+      "pass": true,
+      "detail": {
+        "status": 401,
+        "ms": 3.82
+      }
+    },
+    {
+      "name": "guest chat",
+      "pass": true,
+      "detail": {
+        "status": 401,
+        "ms": 3.82
+      }
+    },
+    {
+      "name": "bad JSON ask",
+      "pass": true,
+      "detail": {
+        "status": 400,
+        "ms": 43.73
+      }
+    },
+    {
+      "name": "bad fields ask",
+      "pass": true,
+      "detail": {
+        "status": 400,
+        "ms": 4.46
+      }
+    },
+    {
+      "name": "missing match ask",
+      "pass": true,
+      "detail": {
+        "status": 404,
+        "ms": 5.15
+      }
+    },
+    {
+      "name": "method ask",
+      "pass": true,
+      "detail": {
+        "status": 404,
+        "ms": 5.37
+      }
+    },
+    {
+      "name": "bad JSON chat",
+      "pass": true,
+      "detail": {
+        "status": 400,
+        "ms": 4.74
+      }
+    },
+    {
+      "name": "bad fields chat",
+      "pass": true,
+      "detail": {
+        "status": 400,
+        "ms": 5.81
+      }
+    },
+    {
+      "name": "missing match chat",
+      "pass": true,
+      "detail": {
+        "status": 404,
+        "ms": 5.34
+      }
+    },
+    {
+      "name": "method chat",
+      "pass": true,
+      "detail": {
+        "status": 404,
+        "ms": 2.82
+      }
+    },
+    {
+      "name": "bad JSON predictions",
+      "pass": true,
+      "detail": {
+        "status": 400,
+        "ms": 5.47
+      }
+    },
+    {
+      "name": "bad fields predictions",
+      "pass": true,
+      "detail": {
+        "status": 400,
+        "ms": 6.14
+      }
+    },
+    {
+      "name": "missing match predictions",
+      "pass": true,
+      "detail": {
+        "status": 404,
+        "ms": 4.77
+      }
+    },
+    {
+      "name": "method predictions",
+      "pass": true,
+      "detail": {
+        "status": 404,
+        "ms": 3.22
+      }
+    },
+    {
+      "name": "bad JSON simulate",
+      "pass": true,
+      "detail": {
+        "status": 400,
+        "ms": 5.35
+      }
+    },
+    {
+      "name": "bad fields simulate",
+      "pass": true,
+      "detail": {
+        "status": 400,
+        "ms": 5.08
+      }
+    },
+    {
+      "name": "missing match simulate",
+      "pass": true,
+      "detail": {
+        "status": 404,
+        "ms": 5.65
+      }
+    },
+    {
+      "name": "method simulate",
+      "pass": true,
+      "detail": {
+        "status": 404,
+        "ms": 2.82
+      }
+    },
+    {
+      "name": "unknown balls",
+      "pass": true,
+      "detail": {
+        "status": 404,
+        "ms": 2.49
+      }
+    },
+    {
+      "name": "unknown leaderboard",
+      "pass": true,
+      "detail": {
+        "status": 404,
+        "ms": 2.96
+      }
+    },
+    {
+      "name": "unknown snapshot",
+      "pass": true,
+      "detail": {
+        "status": 404,
+        "ms": 2.88
+      }
+    },
+    {
+      "name": "cursor -1",
+      "pass": true,
+      "detail": {
+        "status": 400,
+        "ms": 4.33
+      }
+    },
+    {
+      "name": "cursor bad",
+      "pass": true,
+      "detail": {
+        "status": 400,
+        "ms": 3.46
+      }
+    },
+    {
+      "name": "cursor 1.5",
+      "pass": true,
+      "detail": {
+        "status": 400,
+        "ms": 3.19
+      }
+    },
+    {
+      "name": "cursor 2147483648",
+      "pass": true,
+      "detail": {
+        "status": 400,
+        "ms": 3.29
+      }
+    },
+    {
+      "name": "balls 0",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "ms": 26.64
+      }
+    },
+    {
+      "name": "exclusive ordered 0",
+      "pass": true
+    },
+    {
+      "name": "balls 599",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "ms": 6.14
+      }
+    },
+    {
+      "name": "exclusive ordered 599",
+      "pass": true
+    },
+    {
+      "name": "WS since 0",
+      "pass": true
+    },
+    {
+      "name": "reject invalid WS cursor",
+      "pass": true
+    },
+    {
+      "name": "question",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "ms": 16.92
+      }
+    },
+    {
+      "name": "top scorer matches SQL",
+      "pass": true
+    },
+    {
+      "name": "bad chat length 0",
+      "pass": true,
+      "detail": {
+        "status": 400,
+        "ms": 3.92
+      }
+    },
+    {
+      "name": "bad chat length 3",
+      "pass": true,
+      "detail": {
+        "status": 400,
+        "ms": 4
+      }
+    },
+    {
+      "name": "bad chat length 281",
+      "pass": true,
+      "detail": {
+        "status": 400,
+        "ms": 5.06
+      }
+    },
+    {
+      "name": "accepted Excellent batting!",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "ms": 18.08
+      }
+    },
+    {
+      "name": "sender and timestamp 0",
+      "pass": true
+    },
+    {
+      "name": "accepted क्या शॉट है!",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "ms": 33.04
+      }
+    },
+    {
+      "name": "sender and timestamp 1",
+      "pass": true
+    },
+    {
+      "name": "accepted Kya shot hai bhai!",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "ms": 13.74
+      }
+    },
+    {
+      "name": "sender and timestamp 2",
+      "pass": true
+    },
+    {
+      "name": "accepted Great yorker 🏏",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "ms": 19.88
+      }
+    },
+    {
+      "name": "sender and timestamp 3",
+      "pass": true
+    },
+    {
+      "name": "accepted Nice one!",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "ms": 13.97
+      }
+    },
+    {
+      "name": "sender and timestamp 4",
+      "pass": true
+    },
+    {
+      "name": "rolling 6",
+      "pass": true,
+      "detail": {
+        "status": 429,
+        "ms": 4.02
+      }
+    },
+    {
+      "name": "rolling 7",
+      "pass": true,
+      "detail": {
+        "status": 429,
+        "ms": 6.66
+      }
+    },
+    {
+      "name": "independent quota",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "ms": 21.55
+      }
+    },
+    {
+      "name": "blocked idiot",
+      "pass": true,
+      "detail": {
+        "status": 422,
+        "ms": 5.73
+      }
+    },
+    {
+      "name": "blocked kill you",
+      "pass": true,
+      "detail": {
+        "status": 422,
+        "ms": 5.97
+      }
+    },
+    {
+      "name": "blocked targeted insult",
+      "pass": true,
+      "detail": {
+        "status": 422,
+        "ms": 18.96
+      }
+    },
+    {
+      "name": "blocked aaaaaaaaaaaa",
+      "pass": true,
+      "detail": {
+        "status": 422,
+        "ms": 5.63
+      }
+    },
+    {
+      "name": "closed malformed",
+      "pass": true,
+      "detail": {
+        "status": 503,
+        "ms": 20.17
+      }
+    },
+    {
+      "name": "closed limited",
+      "pass": true,
+      "detail": {
+        "status": 503,
+        "ms": 16.81
+      }
+    },
+    {
+      "name": "closed timeout",
+      "pass": true,
+      "detail": {
+        "status": 503,
+        "ms": 8054.65
+      }
+    },
+    {
+      "name": "moderation recovers after timeout",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "ms": 5047.19
+      }
+    },
+    {
+      "name": "retry persisted once",
+      "pass": true
+    },
+    {
+      "name": "window expired",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "ms": 22.87
+      }
+    },
+    {
+      "name": "history",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "ms": 5.19
+      }
+    },
+    {
+      "name": "chat cross-hub, no rejected broadcasts",
+      "pass": true
+    },
+    {
+      "name": "invalid pick {\"over\":1}",
+      "pass": true,
+      "detail": {
+        "status": 409,
+        "ms": 3.2
+      }
+    },
+    {
+      "name": "invalid pick {\"over\":4}",
+      "pass": true,
+      "detail": {
+        "status": 409,
+        "ms": 4.2
+      }
+    },
+    {
+      "name": "invalid pick {\"innings\":2}",
+      "pass": true,
+      "detail": {
+        "status": 409,
+        "ms": 5.06
+      }
+    },
+    {
+      "name": "invalid pick {\"bucket\":\"bad\"}",
+      "pass": true,
+      "detail": {
+        "status": 400,
+        "ms": 2
+      }
+    },
+    {
+      "name": "invalid pick {}",
+      "pass": true,
+      "detail": {
+        "status": 400,
+        "ms": 1.73
+      }
+    },
+    {
+      "name": "invalid pick {\"cycle\":9}",
+      "pass": true,
+      "detail": {
+        "status": 409,
+        "ms": 2.58
+      }
+    },
+    {
+      "name": "one of twelve 2",
+      "pass": true
+    },
+    {
+      "name": "pick 1/2",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "ms": 10.23
+      }
+    },
+    {
+      "name": "pick 2/2",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "ms": 5.52
+      }
+    },
+    {
+      "name": "locked 2",
+      "pass": true,
+      "detail": {
+        "status": 409,
+        "ms": 4.15
+      }
+    },
+    {
+      "name": "settlement 0",
+      "pass": true,
+      "detail": [
+        {
+          "bucket": "6-10",
+          "points": 3,
+          "actual_runs": 0
+        },
+        {
+          "bucket": "11+",
+          "points": 0,
+          "actual_runs": 0
+        },
+        {
+          "bucket": "0-5",
+          "points": 10,
+          "actual_runs": 0
+        }
+      ]
+    },
+    {
+      "name": "one of twelve 3",
+      "pass": true
+    },
+    {
+      "name": "pick 1/3",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "ms": 7.46
+      }
+    },
+    {
+      "name": "pick 2/3",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "ms": 4.2
+      }
+    },
+    {
+      "name": "locked 3",
+      "pass": true,
+      "detail": {
+        "status": 409,
+        "ms": 4.58
+      }
+    },
+    {
+      "name": "settlement 5",
+      "pass": true,
+      "detail": [
+        {
+          "bucket": "6-10",
+          "points": 3,
+          "actual_runs": 5
+        },
+        {
+          "bucket": "11+",
+          "points": 0,
+          "actual_runs": 5
+        },
+        {
+          "bucket": "0-5",
+          "points": 10,
+          "actual_runs": 5
+        }
+      ]
+    },
+    {
+      "name": "one of twelve 4",
+      "pass": true
+    },
+    {
+      "name": "pick 1/4",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "ms": 3.64
+      }
+    },
+    {
+      "name": "pick 2/4",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "ms": 4.57
+      }
+    },
+    {
+      "name": "locked Wd",
+      "pass": true,
+      "detail": {
+        "status": 409,
+        "ms": 4.65
+      }
+    },
+    {
+      "name": "settlement 6",
+      "pass": true,
+      "detail": [
+        {
+          "bucket": "6-10",
+          "points": 10,
+          "actual_runs": 6
+        },
+        {
+          "bucket": "11+",
+          "points": 3,
+          "actual_runs": 6
+        },
+        {
+          "bucket": "0-5",
+          "points": 3,
+          "actual_runs": 6
+        }
+      ]
+    },
+    {
+      "name": "one of twelve 5",
+      "pass": true
+    },
+    {
+      "name": "pick 1/5",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "ms": 3.7
+      }
+    },
+    {
+      "name": "pick 2/5",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "ms": 3.02
+      }
+    },
+    {
+      "name": "locked Nb",
+      "pass": true,
+      "detail": {
+        "status": 409,
+        "ms": 3.08
+      }
+    },
+    {
+      "name": "settlement 10",
+      "pass": true,
+      "detail": [
+        {
+          "bucket": "6-10",
+          "points": 10,
+          "actual_runs": 10
+        },
+        {
+          "bucket": "11+",
+          "points": 3,
+          "actual_runs": 10
+        },
+        {
+          "bucket": "0-5",
+          "points": 3,
+          "actual_runs": 10
+        }
+      ]
+    },
+    {
+      "name": "one of twelve 6",
+      "pass": true
+    },
+    {
+      "name": "pick 1/6",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "ms": 4.86
+      }
+    },
+    {
+      "name": "pick 2/6",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "ms": 11.99
+      }
+    },
+    {
+      "name": "locked 6",
+      "pass": true,
+      "detail": {
+        "status": 409,
+        "ms": 3.42
+      }
+    },
+    {
+      "name": "settlement 11",
+      "pass": true,
+      "detail": [
+        {
+          "bucket": "6-10",
+          "points": 3,
+          "actual_runs": 11
+        },
+        {
+          "bucket": "11+",
+          "points": 10,
+          "actual_runs": 11
+        },
+        {
+          "bucket": "0-5",
+          "points": 0,
+          "actual_runs": 11
+        }
+      ]
+    },
+    {
+      "name": "one of twelve 7",
+      "pass": true
+    },
+    {
+      "name": "pick 1/7",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "ms": 3.21
+      }
+    },
+    {
+      "name": "pick 2/7",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "ms": 3.07
+      }
+    },
+    {
+      "name": "locked 7",
+      "pass": true,
+      "detail": {
+        "status": 409,
+        "ms": 3
+      }
+    },
+    {
+      "name": "settlement 20",
+      "pass": true,
+      "detail": [
+        {
+          "bucket": "6-10",
+          "points": 3,
+          "actual_runs": 20
+        },
+        {
+          "bucket": "11+",
+          "points": 10,
+          "actual_runs": 20
+        },
+        {
+          "bucket": "0-5",
+          "points": 0,
+          "actual_runs": 20
+        }
+      ]
+    },
+    {
+      "name": "leaderboard",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "ms": 2.47
+      }
+    },
+    {
+      "name": "ranking",
+      "pass": true
+    },
+    {
+      "name": "async reorder 0",
+      "pass": true
+    },
+    {
+      "name": "rank broadcast 0",
+      "pass": true
+    },
+    {
+      "name": "async reorder 1",
+      "pass": true
+    },
+    {
+      "name": "rank broadcast 1",
+      "pass": true
+    },
+    {
+      "name": "completed match",
+      "pass": true
+    },
+    {
+      "name": "after match",
+      "pass": true,
+      "detail": {
+        "status": 409,
+        "ms": 3.1
+      }
+    },
+    {
+      "name": "cycle isolation",
+      "pass": true
+    },
+    {
+      "name": "both recaps",
+      "pass": true
+    },
+    {
+      "name": "invalid model fallback",
+      "pass": true
+    },
+    {
+      "name": "logout",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "ms": 2.86
+      }
+    }
+  ]
+}

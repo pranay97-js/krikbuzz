@@ -1,4 +1,4 @@
-# Run from a Windows checkout with the local API already running.
+# Start the local API first. The script finds the project from its own path.
 [CmdletBinding()]
 param(
     [ValidateRange(1,120)][int]$Minutes = 15,
@@ -13,7 +13,7 @@ if ((Invoke-RestMethod "$target/api/health" -TimeoutSec 4).status -ne 'ok') {
 if (-not ('KrikbuzzDemoAwake' -as [type])) {
     Add-Type -TypeDefinition 'using System.Runtime.InteropServices; public static class KrikbuzzDemoAwake { [DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint state); }'
 }
-# ES_CONTINUOUS | ES_SYSTEM_REQUIRED. Leave display, lid and power settings alone.
+# Keep Windows awake for this run without changing the display or power plan.
 if (-not [KrikbuzzDemoAwake]::SetThreadExecutionState(2147483649)) {
     throw "Windows denied the temporary request to stay awake."
 }

@@ -1,0 +1,39 @@
+{
+  "races": [
+    {
+      "requestedFirst": "wide",
+      "status": 409,
+      "stored": 0
+    },
+    {
+      "requestedFirst": "pick",
+      "status": 200,
+      "stored": 1
+    },
+    {
+      "requestedFirst": "wide",
+      "status": 409,
+      "stored": 0
+    },
+    {
+      "requestedFirst": "pick",
+      "status": 200,
+      "stored": 1
+    },
+    {
+      "requestedFirst": "wide",
+      "status": 409,
+      "stored": 0
+    },
+    {
+      "requestedFirst": "pick",
+      "status": 200,
+      "stored": 1
+    }
+  ],
+  "cursor": 98,
+  "session": true,
+  "high": 97,
+  "complete": true,
+  "duration": 4476
+}

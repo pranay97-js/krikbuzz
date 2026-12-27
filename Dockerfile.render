@@ -1,6 +1,5 @@
-# Single-container deployment image for free-tier hosts (e.g. Render).
-# Runs Nginx (serving apps/web/dist) + Fastify API/WS + BullMQ worker together
-# so the entire app shares one HTTPS origin inside 512 MB RAM.
+# Nginx serves the web build and forwards API and WebSocket traffic to Fastify.
+# The same container runs the background worker.
 FROM node:24-bookworm-slim AS build
 WORKDIR /srv
 COPY package*.json ./

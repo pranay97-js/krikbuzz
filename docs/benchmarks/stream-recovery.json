@@ -1,0 +1,297 @@
+{
+  "start": 1798375482379,
+  "duration": 81822,
+  "rows": [
+    {
+      "size": 10,
+      "connected": 10,
+      "disconnected": 0,
+      "expected": 100,
+      "received": 100,
+      "missing": 0,
+      "wrong": 0,
+      "duplicate": 0,
+      "outOfOrder": 0,
+      "errors": 0,
+      "min": 10,
+      "mean": 45.07,
+      "p50": 40,
+      "p95": 77,
+      "p99": 77,
+      "max": 77,
+      "under1000": 100,
+      "raw": [
+        {
+          "seq": 941,
+          "createdAt": "2026-12-27T12:44:44.087Z",
+          "ms": [
+            34,
+            35,
+            34,
+            35,
+            35,
+            35,
+            35,
+            35,
+            35,
+            35
+          ]
+        },
+        {
+          "seq": 942,
+          "createdAt": "2026-12-27T12:44:46.074Z",
+          "ms": [
+            73,
+            73,
+            73,
+            73,
+            73,
+            73,
+            73,
+            73,
+            73,
+            73
+          ]
+        },
+        {
+          "seq": 943,
+          "createdAt": "2026-12-27T12:44:48.112Z",
+          "ms": [
+            74,
+            74,
+            74,
+            74,
+            75,
+            74,
+            75,
+            74,
+            75,
+            75
+          ]
+        },
+        {
+          "seq": 944,
+          "createdAt": "2026-12-27T12:44:50.092Z",
+          "ms": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ]
+        },
+        {
+          "seq": 945,
+          "createdAt": "2026-12-27T12:44:52.084Z",
+          "ms": [
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            41,
+            40,
+            41,
+            40
+          ]
+        },
+        {
+          "seq": 946,
+          "createdAt": "2026-12-27T12:44:54.093Z",
+          "ms": [
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40
+          ]
+        },
+        {
+          "seq": 947,
+          "createdAt": "2026-12-27T12:44:56.115Z",
+          "ms": [
+            32,
+            31,
+            32,
+            31,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32
+          ]
+        },
+        {
+          "seq": 948,
+          "createdAt": "2026-12-27T12:44:58.109Z",
+          "ms": [
+            54,
+            54,
+            54,
+            55,
+            55,
+            55,
+            55,
+            55,
+            55,
+            55
+          ]
+        },
+        {
+          "seq": 949,
+          "createdAt": "2026-12-27T12:45:00.080Z",
+          "ms": [
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15
+          ]
+        },
+        {
+          "seq": 950,
+          "createdAt": "2026-12-27T12:45:02.076Z",
+          "ms": [
+            77,
+            76,
+            77,
+            76,
+            77,
+            77,
+            77,
+            77,
+            77,
+            77
+          ]
+        }
+      ]
+    }
+  ],
+  "recovery": [
+    {
+      "client": 0,
+      "cursor": 950,
+      "offline": 10005,
+      "missed": 5,
+      "recoveryMs": 3,
+      "through": 956,
+      "wrong": 0,
+      "dups": 0,
+      "order": 0,
+      "errors": 0
+    },
+    {
+      "client": 1,
+      "cursor": 950,
+      "offline": 30002,
+      "missed": 15,
+      "recoveryMs": 11,
+      "through": 966,
+      "wrong": 0,
+      "dups": 0,
+      "order": 0,
+      "errors": 0
+    },
+    {
+      "client": 2,
+      "cursor": 950,
+      "offline": 30002,
+      "missed": 15,
+      "recoveryMs": 8,
+      "through": 966,
+      "wrong": 0,
+      "dups": 0,
+      "order": 0,
+      "errors": 0
+    },
+    {
+      "client": 3,
+      "cursor": 950,
+      "offline": 30003,
+      "missed": 15,
+      "recoveryMs": 6,
+      "through": 966,
+      "wrong": 0,
+      "dups": 0,
+      "order": 0,
+      "errors": 0
+    },
+    {
+      "client": 4,
+      "cursor": 950,
+      "offline": 30005,
+      "missed": 15,
+      "recoveryMs": 7,
+      "through": 966,
+      "wrong": 0,
+      "dups": 0,
+      "order": 0,
+      "errors": 0
+    },
+    {
+      "client": 5,
+      "cursor": 950,
+      "offline": 60002,
+      "missed": 30,
+      "recoveryMs": 10,
+      "through": 981,
+      "wrong": 0,
+      "dups": 0,
+      "order": 0,
+      "errors": 0
+    },
+    {
+      "client": 7,
+      "cursor": 950,
+      "offline": 60005,
+      "missed": 30,
+      "recoveryMs": 10,
+      "through": 981,
+      "wrong": 0,
+      "dups": 0,
+      "order": 0,
+      "errors": 0
+    },
+    {
+      "client": 6,
+      "cursor": 950,
+      "offline": 60004,
+      "missed": 30,
+      "recoveryMs": 9,
+      "through": 981,
+      "wrong": 0,
+      "dups": 0,
+      "order": 0,
+      "errors": 0
+    },
+    {
+      "client": 8,
+      "cursor": 950,
+      "offline": 60005,
+      "missed": 30,
+      "recoveryMs": 11,
+      "through": 981,
+      "wrong": 0,
+      "dups": 0,
+      "order": 0,
+      "errors": 0
+    }
+  ]
+}

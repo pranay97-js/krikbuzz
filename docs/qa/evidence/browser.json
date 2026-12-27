@@ -1,0 +1,219 @@
+{
+  "version": "151.0.7922.34",
+  "console": [
+    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "WebSocket connection to 'ws://127.0.0.1:4770/ws?matchId=demo&since=741' failed: Error in connection establishm"
+  ],
+  "issues": {
+    "live": [],
+    "dialog": [],
+    "scorecard": [],
+    "predict": [],
+    "leaderboard": [],
+    "chat": [],
+    "ask": [],
+    "admin": [],
+    "unknown": [],
+    "operator": []
+  },
+  "screens": [
+    {
+      "name": "live-320",
+      "overflow": 0,
+      "broken": 0
+    },
+    {
+      "name": "live-360",
+      "overflow": 0,
+      "broken": 0
+    },
+    {
+      "name": "live-375",
+      "overflow": 0,
+      "broken": 0
+    },
+    {
+      "name": "live-390",
+      "overflow": 0,
+      "broken": 0
+    },
+    {
+      "name": "live-412",
+      "overflow": 0,
+      "broken": 0
+    },
+    {
+      "name": "live-414",
+      "overflow": 0,
+      "broken": 0
+    },
+    {
+      "name": "live-430",
+      "overflow": 0,
+      "broken": 0
+    },
+    {
+      "name": "live-768",
+      "overflow": 0,
+      "broken": 0
+    },
+    {
+      "name": "live-1024",
+      "overflow": 0,
+      "broken": 0
+    },
+    {
+      "name": "live-1280",
+      "overflow": 0,
+      "broken": 0
+    },
+    {
+      "name": "live-1366",
+      "overflow": 0,
+      "broken": 0
+    },
+    {
+      "name": "live-1440",
+      "overflow": 0,
+      "broken": 0
+    },
+    {
+      "name": "live-1920",
+      "overflow": 0,
+      "broken": 0
+    },
+    {
+      "name": "live-844",
+      "overflow": 0,
+      "broken": 0
+    },
+    {
+      "name": "zoom-1.25",
+      "overflow": 0,
+      "broken": 0
+    },
+    {
+      "name": "zoom-1.5",
+      "overflow": 0,
+      "broken": 0
+    },
+    {
+      "name": "zoom-2",
+      "overflow": 0,
+      "broken": 0
+    },
+    {
+      "name": "login",
+      "overflow": 0,
+      "broken": 0
+    },
+    {
+      "name": "signup",
+      "overflow": 0,
+      "broken": 0
+    },
+    {
+      "name": "scorecard",
+      "overflow": 0,
+      "broken": 0
+    },
+    {
+      "name": "predict",
+      "overflow": 0,
+      "broken": 0
+    },
+    {
+      "name": "leaderboard",
+      "overflow": 0,
+      "broken": 0
+    },
+    {
+      "name": "chat",
+      "overflow": 0,
+      "broken": 0
+    },
+    {
+      "name": "ask",
+      "overflow": 0,
+      "broken": 0
+    },
+    {
+      "name": "answer",
+      "overflow": 0,
+      "broken": 0
+    },
+    {
+      "name": "admin",
+      "overflow": 0,
+      "broken": 0
+    },
+    {
+      "name": "unknown",
+      "overflow": 0,
+      "broken": 0
+    },
+    {
+      "name": "offline",
+      "overflow": 0,
+      "broken": 0
+    },
+    {
+      "name": "operator",
+      "overflow": 0,
+      "broken": 0
+    }
+  ],
+  "targets": {
+    "live-320": [],
+    "live-360": [],
+    "live-375": [],
+    "live-390": [],
+    "live-412": [],
+    "live-414": [],
+    "live-430": [],
+    "live-768": [],
+    "live-1024": [],
+    "live-1280": [],
+    "live-1366": [],
+    "live-1440": [],
+    "live-1920": [],
+    "live-844": [],
+    "zoom-1.25": [],
+    "zoom-1.5": [],
+    "zoom-2": [],
+    "login": [],
+    "signup": [],
+    "scorecard": [],
+    "predict": [],
+    "leaderboard": [],
+    "chat": [],
+    "ask": [],
+    "answer": [],
+    "admin": [],
+    "unknown": [],
+    "offline": [],
+    "operator": []
+  },
+  "start": 1798375103854,
+  "vitals": {
+    "shift": 0,
+    "lcp": 1688,
+    "fcp": 1688,
+    "heap": 11278538,
+    "requests": 15,
+    "bytes": 257062
+  },
+  "restored": "signin",
+  "cache": {
+    "api": [
+      0
+    ],
+    "db": [
+      "stadium"
+    ],
+    "manifest": "http://127.0.0.1:4770/manifest.webmanifest"
+  },
+  "duration": 16857
+}

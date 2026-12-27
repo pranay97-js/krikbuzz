@@ -493,7 +493,7 @@ After starting the app, check `GET /api/health` for process liveness. Read `GET 
 
 | Windows command | What it checks |
 |---|---|
-| npm.cmd test | Runs the Vitest unit suite. During this documentation pass, 40 tests passed across four files. |
+| npm.cmd test | Runs the Vitest unit suite. The submission check passed all 45 tests across five files. |
 | npm.cmd run build | Runs tsc --noEmit and the Vite production build. This pass transformed 3,389 modules and generated a service worker with 31 precache entries. |
 | npm.cmd run lint | Checks formatting with Prettier. Run before opening a pull request. |
 | npm.cmd run test:integration | Exercises service behavior and advances the match. Use a separate seeded fixture with isolated database, Redis and ports. Follow TESTING.md before starting. |
@@ -502,7 +502,7 @@ After starting the app, check `GET /api/health` for process liveness. Read `GET 
 
 ### What earlier tests established
 
-The 27 December 2026 report in `docs/qa/CONTEST.md` recorded 2,350 of 2,350 expected events across 50 local clients. Ten reconnecting clients each recovered 15 missed deliveries. An installed Chrome app recovered four balls after offline use. These runs were not repeated during documentation.
+In the [27 December audit](qa/README.md), 50 local clients received all 2,350 expected events. Ten fans switched hubs after 30 seconds offline. Each recovered 15 deliveries. See the [per-delivery results](benchmarks/load.json).
 
 The measurements cover a local demo. They do not establish production capacity. Windows standby interrupted longer observations. Real closed-tab push and a spoken question through speech recognition remain unverified.
 
@@ -544,46 +544,46 @@ Prioritize smaller leaderboard updates, insert approved chat events into the bro
 
 A browser can reach either API replica. Follow the request through nginx and compare what each hub keeps locally with what both hubs read from PostgreSQL and Redis.
 
-[![Deployment and service boundaries](design/HLD-01.png)](High_Level_Design.pdf#page=1)
+[![Deployment and service boundaries](diagrams/HLD-01.png)](diagrams/HLD-01.png)
 
 ## 19. HLD-02 — Database keys and ownership
 
 Start with demo, cycle 2 and innings 1. Follow the primary keys (PK) and foreign keys (FK) to ball 124, then find the commentary and fan records. A 1 : N arrow means one parent can have many dependent records.
 
-[![Database keys and ownership](design/HLD-02.png)](High_Level_Design.pdf#page=2)
+[![Database keys and ownership](diagrams/HLD-02.png)](diagrams/HLD-02.png)
 
 ## 20. HLD-03 — Outbox and publication guarantees
 
 Read the top row from left to right to see how the outbox timestamps change. Follow each column down to see who processes the row, what happens on failure and how commentary returns to the viewer.
 
-[![Outbox and publication guarantees](design/HLD-03.png)](High_Level_Design.pdf#page=3)
+[![Outbox and publication guarantees](diagrams/HLD-03.png)](diagrams/HLD-03.png)
 
 ## 21. LLD-01 — Scoring transaction
 
 The worked boundary in section 3 begins with 26/1. The shaded rows show the writes that must succeed together before the ball can be published.
 
-[![Scoring transaction](design/LLD-01.png)](Low_Level_Design.pdf#page=1)
+[![Scoring transaction](diagrams/LLD-01.png)](diagrams/LLD-01.png)
 
 ## 22. LLD-02 — Prediction lock and settlement
 
 Follow both outcomes of a fan trying to submit a pick just as the first wide is bowled. Only the accepted branch reaches the points calculation.
 
-[![Prediction lock and settlement](design/LLD-02.png)](Low_Level_Design.pdf#page=2)
+[![Prediction lock and settlement](diagrams/LLD-02.png)](diagrams/LLD-02.png)
 
 ## 23. LLD-03 — Replay during a live match
 
 The viewer switches hubs after ball 123. Watch how the server holds back 127 until the browser has received 124 through 126.
 
-[![Replay during a live match](design/LLD-03.png)](Low_Level_Design.pdf#page=3)
+[![Replay during a live match](diagrams/LLD-03.png)](diagrams/LLD-03.png)
 
 ## 24. LLD-04 — Worker queues and AI fallback
 
 Follow the capacity decision for commentary. The separate general queue handles interactive requests, innings summaries and wicket alerts.
 
-[![Worker queues and AI fallback](design/LLD-04.png)](Low_Level_Design.pdf#page=4)
+[![Worker queues and AI fallback](diagrams/LLD-04.png)](diagrams/LLD-04.png)
 
 ## 25. LLD-05 — Chat moderation and retries
 
 Read down the left column for the successful path. The right column shows where a failed or duplicate request leaves the flow.
 
-[![Chat moderation and retries](design/LLD-05.png)](Low_Level_Design.pdf#page=5)
+[![Chat moderation and retries](diagrams/LLD-05.png)](diagrams/LLD-05.png)

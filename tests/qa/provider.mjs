@@ -1,4 +1,4 @@
-// Local test worker only. Never use production credentials or contact a provider.
+// This worker uses a local stand-in for the provider. Never give it a real key.
 import "dotenv/config";
 import { setTimeout as wait } from "node:timers/promises";
 if (!process.env.DATABASE_URL.includes("127.0.0.1:5559/") || process.env.AI_KEY)
@@ -8,7 +8,7 @@ process.env.AI_PROVIDER = "gemini";
 const bounded = process.env.QA_SIX === "1";
 process.env.AI_COMMENTARY = bounded ? "off" : "on";
 let firstBall = true;
-// Timers wrap signal.reason in AbortError, whereas fetch rejects with the reason itself.
+// Match fetch by surfacing the original timeout instead of the timer's AbortError.
 async function timeout(signal) {
   try {
     await wait(12000, null, { signal });

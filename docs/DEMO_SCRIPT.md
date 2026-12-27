@@ -1,10 +1,13 @@
-# Four-minute walkthrough
-**0:00–0:40** Open the match on desktop and phone. Point out the striker and over tokens. Show that a wide adds runs without advancing the legal count. Start the two-hub harness in a terminal.
+# Four-minute demo
 
-**0:40–1:20** Open the installed scorecard after the service worker is ready. Disconnect the phone for 30 seconds while the desktop continues. Note the over, reconnect and compare the scores. The harness records the precise sequence check even when recovery is too quick to see.
+Open the [live match](https://krikbuzz-cpwq.onrender.com/) before the presentation. Wait for **Live** and a new delivery. Load the scorecard once while connected so the browser has a saved copy.
 
-**1:20–2:10** Sign in, choose the next over and wait for the first delivery. Show the locked pick, actual runs and points. Compare the leaderboard. Do not seed fictional fans.
+| Time | What to show |
+|---|---|
+| 0:00–0:40 | Follow the striker, score and over. A wide adds a run without advancing the legal ball count. |
+| 0:40–1:20 | Switch one browser offline for 30 seconds. Keep a second browser online. Reconnect and compare the scores. The [replay record](qa/README.md) shows the sequence numbers. |
+| 1:20–2:10 | Sign in as a fan and pick a run range for the next over. Watch it lock on the first delivery, then check the points and leaderboard. |
+| 2:10–3:00 | Ask “Who is the top scorer?” Compare the answer with the cited over. Ask for the ball speed. The simulator doesn't record it, so the app should decline. |
+| 3:00–4:00 | Open the [benchmark results](benchmarks/README.md). Show where the ten disconnected clients rejoined. Use the [architecture diagram](diagrams/Architecture.png) to explain why the scoreboard keeps moving while commentary is queued. |
 
-**2:10–3:00** Ask “Who is the top scorer?” Compare the answer with the scorecard at the cited over. Ask “What is tomorrow’s weather?” Show the refusal. Explain that numbers are calculated before language selection. Show a blocked chat message. Only demonstrate a successful send with a working provider.
-
-**3:00–4:00** Show the load report, the separate restart report and admin queue counts. Explain why PostgreSQL holds the replay cursor and why a slow language model cannot stop play. Close with the next capacity experiment in SCALABILITY.md.
+Use the [chat and queue test](qa/evidence/remaining.json) to demonstrate retries without posting to the public chat. Run admin scenarios and load tests only in a disposable environment.

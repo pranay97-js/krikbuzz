@@ -1,4 +1,4 @@
-// Explicit opt-in only. This test uses the hosted provider.
+// Run only with permission to spend provider quota on the six-ball demo.
 import "dotenv/config";
 import { chromium, expect } from "@playwright/test";
 import postgres from "postgres";

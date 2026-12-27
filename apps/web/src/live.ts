@@ -64,7 +64,7 @@ const db = new Promise<IDBDatabase>((resolve, reject) => {
   req.onsuccess = () => resolve(req.result);
   req.onerror = reject;
 });
-// Keep only the public match snapshot in IndexedDB so offline reloads never cache private auth or chat data.
+// Save public scores only. Sessions and private data stay out of IndexedDB.
 async function save() {
   const { balls, summaries, venue, cycle, seq } = get();
   (await db)
@@ -172,7 +172,7 @@ export async function connect() {
       else ready();
     }
     if (d.type === "ball") {
-      // Only consecutive, newly applied ball events advance the client cursor; gaps trigger a clean reconnect replay.
+      // Resume from the last applied ball if a sequence number is missing.
       if (d.seq <= s.seq) return;
       if (d.seq !== s.seq + 1) {
         socket.close();

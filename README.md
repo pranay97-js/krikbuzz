@@ -2,7 +2,9 @@
 
 **Live Demo:** [https://krikbuzz-cpwq.onrender.com/](https://krikbuzz-cpwq.onrender.com/) · **Repo:** [github.com/pranay97-js/krikbuzz](https://github.com/pranay97-js/krikbuzz)
 
-> *Note: Hosted on Render's free tier (Neon PostgreSQL + Redis Cloud + single container). After 15 minutes of inactivity, the first load may take ~50 seconds to wake up; live updates resume automatically.*
+[QA results](docs/qa/README.md) | [Benchmarks](docs/benchmarks/README.md) | [Demo walkthrough](docs/DEMO_SCRIPT.md)
+
+The Render demo can take about a minute to wake after an idle period. Wait for the Live indicator before testing replay.
 
 [Project & Architecture Guide](docs/PROJECT_GUIDE.md) · [System Diagram](docs/diagrams/Architecture.png) · [HLD](docs/diagrams/HLD.png) · [LLD](docs/diagrams/LLD.png) · [API Docs](docs/API.md)
 
@@ -37,7 +39,8 @@ e2e/                   Playwright browser & live wicket notification tests
 docs/
   diagrams/            Architecture, HLD & LLD PNG diagrams (plus detailed sheets)
   screenshots/         Desktop (1440px) & mobile (390px) captures
-  benchmarks/          k6, load, restart & Redis-outage JSON/TXT reports
+  benchmarks/          Local latency samples, reconnect tests and k6 results
+  qa/                  Browser, API and scoring evidence
   *.md, openapi.json   API spec, replay protocol, guardrails, scaling & runbooks
 ```
 
@@ -64,43 +67,35 @@ Copy [.env.example](.env.example) (or run `npm.cmd run setup`) to create `.env` 
 - Set AI_PROVIDER to groq or gemini and AI_KEY to your server key. Leave AI_COMMENTARY=off for on-demand commentary. In Admin, confirm **Run AI commentary for six deliveries** to use the configured provider for one short window. The setting leaves moderation, questions and innings summaries enabled. AI_MODEL overrides the model name. Without AI_KEY, public statistics remain available, commentary and summaries use labeled scorecard text, and chat stays closed.
 - Setup generates VAPID_PUBLIC and VAPID_PRIVATE once. Add VAPID_CONTACT for background alerts. Without it, the bell enables notifications while the page is open.
 
-## Test Logins & Access
-- **Guest (no login required):** Watch `/`, `/scorecard`, `/leaderboard`, and ask questions on `/ask`.
-- **Fan account:** Click **Sign in → Create an account** to register any test fan email and password (8+ characters). Public signup always assigns the `fan` role.
-- **Administrator account:** No hardcoded password is committed to the repository. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (12+ characters) in your `.env` (or host secret store) before running `npm.cmd run db:seed` / container startup, then sign in on `/admin`.
+## Try the demo
 
-## Feature Status
+1. Open the [live match](https://krikbuzz-cpwq.onrender.com/) and note the score. Go offline for 30 seconds, reconnect and watch the missed deliveries arrive in order.
+2. Ask [Who is the top scorer?](https://krikbuzz-cpwq.onrender.com/ask) and compare the answer with the cited over. Ask for ball speed to see how the app handles a statistic it doesn't record.
+3. Choose **Sign in** and **Create an account** to make a fan account. Pick a run range before the first delivery of the next over. A wide or no-ball also locks the pick. Check the leaderboard after the over ends.
 
-| Area | Status | Notes |
-|---|---|---|
-| Live T20 scoring & match cycling | **PASS** | Continuous 2 s feed, combined `Nb+1..6`, free hits, tie/win results, match-wide `seq`. |
-| Real-time WebSockets & cross-hub replay | **PASS** | 2 hubs, Redis Pub/Sub, 256-row replay, 0 gaps across 50-client load, `k6`, and fault drill. |
-| Scorecard, charts & responsive UI | **PASS** | Both innings, Momentum & worm charts, 320–1920 px, 0 axe WCAG violations. |
-| Predictions & leaderboard | **PASS** | 10/3/0 scoring, first-delivery (`Wd`/`Nb`) lock, transactional races, live ranks. |
-| Authentication & RBAC | **PASS** | Argon2id, 1 h JWT, HttpOnly `SameSite=Strict` cookie, server-side admin checks. |
-| Grounded Q&A (`/ask`) | **PASS** | 37/37 deterministic engine answers + SQL evidence cursor + safe refusals. |
-| Offline PWA & wicket alerts | **PARTIAL** | Offline scorecard reload & open-tab alerts verified; closed-tab Web Push requires `VAPID_CONTACT`. |
-| Moderated chat & AI commentary | **PARTIAL** | Fail-closed moderation, UUID retry dedup, 16-job queue cap & 6-ball window verified via test double; live `AI_COMMENTARY` defaults to `off`. |
-| Voice input (`/ask`) | **PARTIAL** | Typed fallback & mocked recognition/denial verified; live microphone transcription left untested. |
-| Live Render deployment (`Dockerfile.render`) | **PASS** | Live at [krikbuzz-cpwq.onrender.com](https://krikbuzz-cpwq.onrender.com/) — `/api/health`, `Origin` check, `wss://` live updates, `/scorecard`, and `/ask` verified (0 console/network errors). |
+Guests can follow the match, read the scorecard and ask questions. Only fans who sign in can submit picks or messages. For local admin access, set the administrator credentials before seeding.
 
-## AI Usage Log
-- **Runtime AI (inside the app):** Optional `gemini` (`gemini-3.1-flash-lite`) or `groq` (`openai/gpt-oss-20b`) integration used strictly for (1) fail-closed English, Hindi, and Hinglish chat moderation (`{"safe": boolean}`), (2) editorial sentence selection from precomputed verified cricket facts (`{"line": "..."}`), and (3) innings summary phrasing. All numerical match facts are computed deterministically in `packages/cricket-engine` and `packages/shared/answers.ts`.
-- **Development tooling:** AI coding assistance was used to accelerate test authoring, code review, and documentation formatting. All scoring logic, API contracts, real-time recovery, and deployment checks were executed and verified locally against PostgreSQL, Redis, Chromium, k6, and Docker.
+## What we tested
 
-## Free Cloud Deployment
-For a single-container free deployment (Neon PostgreSQL + Redis Cloud + Render Free), use [Dockerfile.render](Dockerfile.render) with [infra/render.nginx.conf](infra/render.nginx.conf) and [infra/render-start.sh](infra/render-start.sh). Set `NODE_ENV=production`, `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, `ORIGIN`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `INTERVAL_MS=2000`, `AI_COMMENTARY=off`, and `LOCAL_INTEGRATIONS=0`. Render free tier sleeps after 15 minutes of inactivity (~50 s wake-up).
+In the [two-hub load test](docs/benchmarks/README.md), 50 local clients received 2,350 of 2,350 expected events. Ten clients disconnected for 30 seconds. Each replayed 15 balls after switching hubs. The live p95 was 69 ms. The public Render demo runs one API process and has a separate [browser test](docs/qa/README.md).
+
+The scorecard works offline after the first online visit. The demo supports open-tab wicket alerts. Closed-tab notifications and a real spoken question still need device testing.
+
+## AI usage
+
+The cricket engine computes the numbers. Gemini or Groq can choose a sentence from verified options, phrase an innings recap and moderate chat in English, Hindi or Hinglish. When moderation is unavailable, messages stay unpublished. The hosted demo uses local ball commentary by default. See [AI guardrails](docs/AI_GUARDRAILS.md) for the validation rules.
+
+AI coding assistance helped with implementation, tests, review and documentation. The [test records](docs/qa/README.md) distinguish provider fixtures from observations on Render.
+
+## Render deployment
+For a single-container free deployment (Neon PostgreSQL + Redis Cloud + Render Free), use [Dockerfile.render](Dockerfile.render) with [infra/render.nginx.conf](infra/render.nginx.conf) and [infra/render-start.sh](infra/render-start.sh). Set `NODE_ENV=production`, `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, `ORIGIN`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `INTERVAL_MS=2000`, `AI_COMMENTARY=off`, and `LOCAL_INTEGRATIONS=0`. Use the exact HTTPS origin without a trailing slash. The API checks it for both HTTP and WebSocket traffic.
 
 ## Runbook
 [Local credentials and alerts](docs/LOCAL_INTEGRATIONS.md) · [Windows fixture](docs/WINDOWS.md) · [API](docs/API.md) · [Architecture](ARCHITECTURE.md) · [Tests](TESTING.md) · [Coverage and limits](REQUIREMENTS.md) · [Demo](docs/DEMO_SCRIPT.md) · [Interview notes](docs/INTERVIEW_PREPARATION.md) · [Security](SECURITY.md)
 
-Open the live match before sign-in. Check /scorecard, /predict, /leaderboard, /chat and /ask. Admins have /admin. Live preview runs on [Render](https://krikbuzz-cpwq.onrender.com/) with open-tab wicket alerts. Closed-tab push, spoken recognition and high-scale remote load tests are outside the current setup.
-
 ## Local demo
 
-The complete isolated Compose stack built and passed HTTP, WebSocket, security-header, and restart checks on temporary ports (`db`, `api`, `api2` healthy, `migrate` exited 0, contiguous sequence across stop/start). The native preview remains the active local entry point.
-
-For a live presentation, sign in as an administrator at the [local preview](http://127.0.0.1:4173/admin) and select **Keep screen awake for 30 minutes**. Leave the tab visible. This requests a temporary browser wake lock where available. Stop it from Admin or sign out. The app cannot prevent manual sleep or a closed laptop lid. Wicket alerts are configured for open tabs.
+For a live presentation, sign in as an administrator at the local preview at `http://127.0.0.1:4173/admin` and select **Keep screen awake for 30 minutes**. Leave the tab visible. This requests a temporary browser wake lock where available. Stop it from Admin or sign out. The app cannot prevent manual sleep or a closed laptop lid. Wicket alerts are configured for open tabs.
 
 For a timed Windows demo, run the optional read-only monitor from the project root with the API already running.
 

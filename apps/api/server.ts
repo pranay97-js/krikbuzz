@@ -239,7 +239,7 @@ app.get(
   async () =>
     sql`select chat_messages.id,name,text,chat_messages.created_at from chat_messages join users on users.id=user_id where match_id='demo' order by chat_messages.created_at desc limit 60`,
 );
-// Atomic Redis sliding-window rate limiter: max 5 chat messages per user in any 10-second window.
+// Count each user's messages in a rolling ten-second window.
 const rolling = `local t=redis.call('TIME')
 local now=t[1]*1000+math.floor(t[2]/1000)
 redis.call('ZREMRANGEBYSCORE',KEYS[1],0,now-10000)
@@ -263,7 +263,7 @@ app.post(base + "chat", restricted, async (req, res) => {
       return res.code(409).send({ error: "Message ID already used." });
     return { id, text, created_at: prior.created_at, name: u.name };
   }
-  // Check idempotent retry first so a re-sent message UUID returns the saved row without charging quota or re-moderating.
+  // A lost response can prompt a retry. Return the saved message before counting it again.
   const saved = await previous();
   if (saved || res.sent) return saved;
   const wait = Number(
@@ -425,8 +425,7 @@ await app.listen({
   port: Number(env.PORT || 4000),
   host: env.HOST || "127.0.0.1",
 });
-// Run independent background loops: match ticking (50 ms check) and transactional outbox relay (40 ms).
-// Both are safe across multiple API replicas via PostgreSQL locks.
+// PostgreSQL locks let each replica run both loops without scoring a ball twice.
 const timers = [loop(50, () => advance()), loop(40, publish)];
 async function stop() {
   timers.forEach(clearInterval);

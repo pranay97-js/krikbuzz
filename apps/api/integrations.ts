@@ -37,7 +37,7 @@ export function status() {
     backgroundPush: !!pushConfig(process.env),
   };
 }
-// Only an explicitly enabled local process reads edits to integration settings.
+// Only local demos can opt into reloading settings from disk.
 export function observeLocalConfig() {
   if (
     process.env.NODE_ENV === "production" ||

@@ -28,7 +28,7 @@ export const outcomes = [
   "Nb+6",
 ] as const;
 export type Outcome = (typeof outcomes)[number];
-// Match-wide outcome draw seeded by sequence so every replay or hub produces the same ball.
+// Seeding by sequence gives every hub the same draw.
 export function draw(seed: number): Outcome {
   let x = Math.imul(seed ^ 0x945a, 0x45d9f3b);
   x = Math.imul(x ^ (x >>> 16), 0x45d9f3b);
@@ -73,7 +73,7 @@ export const upcoming = (s: Score) =>
           over: Math.floor(s.legalBalls / 6) + (s.deliveries ? 2 : 1),
         }
       : null;
-// Score one delivery purely; callers persist the returned snapshot and event atomically.
+// The caller saves the ball and the resulting score in one transaction.
 export function deliver(
   prev: Score,
   token: Outcome,
@@ -83,7 +83,7 @@ export function deliver(
 ) {
   const s = { ...prev };
   if (s.end) throw Error("innings closed");
-  // Bowled is not a valid dismissal on a free hit in this simplified T20 ruleset.
+  // A batter can't be bowled on a free hit.
   if (s.free && token === "W") token = "0";
   const noBall = token.startsWith("Nb"),
     isLegal = token !== "Wd" && !noBall,
@@ -106,7 +106,7 @@ export function deliver(
     if (s.wickets < 10) s.a = s.wickets + 1;
     s.partnership = s.standBalls = 0;
   }
-  // Rotate strike on odd legal totals, or odd batting runs off an illegal delivery.
+  // On a no-ball, only runs off the bat can change ends in this simulation.
   const swap = () => {
     [s.a, s.b] = [s.b, s.a];
   };
@@ -197,7 +197,7 @@ export function stats(balls: Ball[]) {
     q.used = true;
     q.b += +d.isLegal;
     q.w += +d.isWicket;
-    // Byes and leg byes never count against the bowler, preserving maiden overs.
+    // Byes and leg byes don't spoil a maiden.
     const charge = d.batterRuns + +!d.isLegal;
     q.r += charge;
     conceded += charge;

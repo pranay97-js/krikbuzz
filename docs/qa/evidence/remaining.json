@@ -1,0 +1,27 @@
+{
+  "INVALID_CURSOR": 1008,
+  "READ_ONLY": 1008,
+  "chat": {
+    "messages": 1,
+    "broadcasts": 1,
+    "received": 1,
+    "posts": 2,
+    "conflicts": 2
+  },
+  "blocked": {
+    "capacity": 16,
+    "depth": 16,
+    "active": 0,
+    "oldestMs": 298,
+    "overflow": 12
+  },
+  "chatAndAskMs": 35,
+  "lines": {
+    "total": 23,
+    "unique_lines": 23,
+    "local_lines": 7,
+    "last_local": 707
+  },
+  "fixtureRecovered": true,
+  "pass": true
+}
